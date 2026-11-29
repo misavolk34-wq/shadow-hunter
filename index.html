@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Shadow Hunter v10.0.0.0</title>
+  <title>Shadow Hunter v10.0.0.0 — Разработчик Никита</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg: #060711;
       --surface: #0e1224;
-      --surface-2: #151b35;
-      --surface-3: #1c2447;
+      --surface-2: #151b36;
+      --surface-3: #1d254a;
       --text: #f5f7ff;
       --muted: #8f99c9;
       --violet: #8b5cf6;
@@ -34,11 +34,11 @@
       overflow-x: hidden;
     }
 
-    /* Живой прелоадер */
+    /* Прелоадер с живой графикой */
     #preloader {
       position: fixed;
       inset: 0;
-      z-index: 100;
+      z-index: 120;
       background: radial-gradient(circle at center, #1b123d 0%, #05060e 75%);
       display: flex;
       flex-direction: column;
@@ -50,23 +50,18 @@
     }
     #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    .loader-art {
-      width: 148px;
-      height: 148px;
-      border-radius: 36px;
-      background:
-        radial-gradient(circle at 30% 25%, rgba(34, 211, 238, 0.35), transparent 55%),
-        radial-gradient(circle at 75% 75%, rgba(236, 72, 153, 0.35), transparent 60%),
-        linear-gradient(145deg, #131836, #090b18);
+    .loader-frame {
+      width: 156px;
+      height: 156px;
+      border-radius: 38px;
+      background: linear-gradient(145deg, #141a38, #090b18);
       border: 1px solid rgba(167, 139, 250, 0.45);
-      box-shadow: 0 0 42px rgba(139, 92, 246, 0.4), inset 0 0 24px rgba(34, 211, 238, 0.2);
+      box-shadow: 0 0 42px rgba(139, 92, 246, 0.45), inset 0 0 24px rgba(34, 211, 238, 0.2);
       display: grid;
       place-items: center;
-      position: relative;
-      animation: floatArt 2.8s ease-in-out infinite;
+      animation: floatBox 2.8s ease-in-out infinite;
     }
-    .loader-art svg { width: 92px; height: 92px; filter: drop-shadow(0 0 12px rgba(167, 139, 250, 0.8)); }
-    @keyframes floatArt {
+    @keyframes floatBox {
       0%, 100% { transform: translateY(0px) scale(1); }
       50% { transform: translateY(-7px) scale(1.03); }
     }
@@ -78,7 +73,7 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
-      margin-top: 18px;
+      margin-top: 16px;
       border: 1px solid var(--border);
     }
     .progress-fill {
@@ -86,36 +81,34 @@
       width: 0%;
       background: linear-gradient(90deg, var(--violet), var(--cyan), var(--pink), var(--gold));
       background-size: 200% 100%;
-      animation: barShift 2s linear infinite;
+      animation: shiftGrad 2s linear infinite;
       transition: width 0.2s ease;
     }
-    @keyframes barShift { to { background-position: 200% 0; } }
+    @keyframes shiftGrad { to { background-position: 200% center; } }
 
-    /* Анимированные заголовки */
     .anim-title {
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       background: linear-gradient(90deg, #ffffff, #c084fc, #22d3ee, #fbbf24, #f472b6, #ffffff);
       background-size: 260% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientSlide 4.5s linear infinite;
+      animation: shiftGrad 4.5s linear infinite;
     }
-    @keyframes gradientSlide { to { background-position: 260% center; } }
 
-    @keyframes popIn {
+    @keyframes popScreen {
       from { opacity: 0; transform: translateY(10px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .screen { animation: popIn 0.25s ease; padding: 12px 12px 92px; max-width: 560px; margin: 0 auto; }
+    .screen { animation: popScreen 0.25s ease; padding: 12px 12px 94px; max-width: 560px; margin: 0 auto; }
 
-    /* Цветные ники легенд и топ-3 */
+    /* Цветные ники топ-3 и легенд */
     .nick-top1 {
       background: linear-gradient(90deg, #fde047, #fb7185, #c084fc, #fde047);
       background-size: 220% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientSlide 2.6s linear infinite;
+      animation: shiftGrad 2.5s linear infinite;
       font-weight: 900;
     }
     .nick-top2 {
@@ -123,7 +116,7 @@
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientSlide 3.2s linear infinite;
+      animation: shiftGrad 3.1s linear infinite;
       font-weight: 800;
     }
     .nick-top3 {
@@ -131,7 +124,7 @@
       background-size: 200% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientSlide 3.6s linear infinite;
+      animation: shiftGrad 3.5s linear infinite;
       font-weight: 800;
     }
     .nick-legend {
@@ -139,40 +132,17 @@
       background-size: 240% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientSlide 3s linear infinite;
+      animation: shiftGrad 3s linear infinite;
       font-weight: 800;
     }
 
-    /* Экран авторизации */
-    #authScreen {
-      min-height: 100vh;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    #authScreen.active { display: flex; }
-    .auth-box {
-      width: 100%;
-      max-width: 420px;
-      background: rgba(14, 18, 36, 0.92);
-      border: 1px solid rgba(167, 139, 250, 0.3);
-      border-radius: 24px;
-      padding: 20px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
-      animation: popIn 0.3s ease;
-    }
-
-    /* Верхняя панель */
-    #gameShell { display: none; }
-    #gameShell.active { display: block; }
-
+    /* Шапка */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 25;
       backdrop-filter: blur(14px);
-      background: rgba(8, 11, 24, 0.88);
+      background: rgba(8, 11, 24, 0.9);
       border-bottom: 1px solid var(--border);
       padding: 10px 12px;
     }
@@ -194,7 +164,7 @@
     .chip-coins { color: var(--gold); }
     .chip-gems { color: var(--diamond); }
     .chip-inc { color: #34d399; }
-    .chip-event { color: #f472b6; border-color: rgba(244, 114, 182, 0.35); }
+    .chip-rank { color: #e9d5ff; border-color: rgba(167, 139, 250, 0.4); }
 
     .card {
       background: var(--surface);
@@ -206,29 +176,29 @@
       overflow: hidden;
     }
 
-    /* Фоны профиля (аниме и ауры) */
-    .bg-anime_city {
-      background:
-        linear-gradient(135deg, rgba(10, 13, 28, 0.78), rgba(49, 16, 86, 0.78)),
-        radial-gradient(circle at 80% 20%, rgba(34, 211, 238, 0.35), transparent 55%),
-        radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.35), transparent 55%);
+    /* Превью картинок в магазине и портфеле */
+    .visual-banner {
+      width: 100%;
+      height: 92px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 10px;
+      position: relative;
+      background: #10152d;
     }
-    .bg-shadow_aura {
-      background:
-        radial-gradient(circle at 50% 20%, rgba(139, 92, 246, 0.42), transparent 60%),
-        linear-gradient(160deg, #0b0d1e 0%, #190d2e 100%);
+    .visual-banner svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    .shop-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+      background: #10152d;
     }
-    .bg-sakura_eclipse {
-      background:
-        radial-gradient(circle at 75% 25%, rgba(251, 113, 133, 0.35), transparent 50%),
-        radial-gradient(circle at 25% 75%, rgba(56, 189, 248, 0.28), transparent 55%),
-        linear-gradient(135deg, #120b24 0%, #090c1c 100%);
-    }
-    .bg-golden_monarch {
-      background:
-        radial-gradient(circle at 50% 15%, rgba(251, 191, 36, 0.36), transparent 55%),
-        linear-gradient(145deg, #1b1409 0%, #0a0c18 100%);
-    }
+    .shop-thumb svg { width: 100%; height: 100%; display: block; }
 
     /* Аватар и рамки */
     .avatar-ring {
@@ -250,17 +220,45 @@
       position: relative;
       z-index: 2;
     }
-    .ring-default { background: rgba(255, 255, 255, 0.22); }
-    .ring-neon { background: linear-gradient(135deg, #f43f5e, #a855f7, #22d3ee); box-shadow: 0 0 16px rgba(168, 85, 247, 0.65); }
-    .ring-gold { background: linear-gradient(135deg, #fef08a, #f59e0b, #d97706); box-shadow: 0 0 16px rgba(251, 191, 36, 0.6); }
+    .ring-default { background: rgba(255, 255, 255, 0.24); }
+    .ring-neon { background: linear-gradient(135deg, #f43f5e, #a855f7, #22d3ee); box-shadow: 0 0 18px rgba(168, 85, 247, 0.7); }
+    .ring-gold { background: linear-gradient(135deg, #fef08a, #f59e0b, #d97706); box-shadow: 0 0 18px rgba(251, 191, 36, 0.65); }
     .ring-monarch {
       background: conic-gradient(#8b5cf6, #22d3ee, #ec4899, #fbbf24, #8b5cf6);
-      box-shadow: 0 0 22px rgba(139, 92, 246, 0.85);
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.9);
       animation: spinRing 3s linear infinite;
     }
     .ring-monarch img { animation: counterSpin 3s linear infinite; }
     @keyframes spinRing { to { transform: rotate(360deg); } }
     @keyframes counterSpin { to { transform: rotate(-360deg); } }
+
+    /* Полосы HP, XP и прокачки */
+    .hp-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-top: 6px;
+    }
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e, #fb7185);
+      transition: width 0.25s ease;
+    }
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22d3ee, #8b5cf6);
+      transition: width 0.25s ease;
+    }
+
+    .hit-flash { animation: hitShake 0.26s ease; }
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
 
     .btn {
       background: linear-gradient(135deg, var(--violet), #6366f1);
@@ -271,14 +269,19 @@
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      transition: transform 0.12s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
     .btn:active { transform: scale(0.96); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
     .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
     .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #111; }
     .btn-gem { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
-    .btn-danger { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; }
+    .btn-crimson { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; }
 
     .tabs-bar {
       display: flex;
@@ -333,55 +336,12 @@
       cursor: pointer;
     }
     .bnav-btn.active { color: #fff; }
-    .bnav-btn .ic { font-size: 17px; }
-
-    /* Кубики и карты */
-    .dice-row { display: flex; gap: 12px; justify-content: center; margin: 14px 0; }
-    .die {
-      width: 66px;
-      height: 66px;
-      border-radius: 16px;
-      background: linear-gradient(145deg, #1e254a, #101429);
-      border: 1px solid rgba(34, 211, 238, 0.45);
-      box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
-      display: grid;
-      place-items: center;
-      font-size: 28px;
-      font-weight: 900;
-      color: var(--gold);
-      transition: transform 0.25s ease;
-    }
-    .die.rolling { transform: rotate(25deg) scale(1.1); }
-
-    .cards-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .duel-card {
-      background: var(--surface-2);
-      border: 1px solid rgba(167, 139, 250, 0.35);
-      border-radius: 16px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .chat-box {
-      max-height: 290px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-right: 4px;
-    }
-    .chat-msg {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 8px 10px;
-    }
 
     .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(3, 5, 14, 0.82);
+      background: rgba(3, 5, 14, 0.84);
       backdrop-filter: blur(7px);
       display: none;
       align-items: center;
@@ -391,14 +351,14 @@
     .modal-bg.open { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 490px;
       max-height: 86vh;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid rgba(167, 139, 250, 0.35);
       border-radius: 22px;
       padding: 16px;
-      animation: popIn 0.2s ease;
+      animation: popScreen 0.2s ease;
     }
 
     input, select {
@@ -417,20 +377,20 @@
     .muted { color: var(--muted); font-size: 12px; }
     .badge {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 800;
-      background: rgba(139, 92, 246, 0.28);
+      background: rgba(139, 92, 246, 0.25);
       color: #e9d5ff;
-      border: 1px solid rgba(192, 132, 252, 0.4);
+      border: 1px solid rgba(192, 132, 252, 0.35);
     }
     .toast {
       position: fixed;
-      top: 72px;
+      top: 74px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 80;
+      z-index: 90;
       background: #171d3a;
       border: 1px solid var(--cyan);
       color: #fff;
@@ -438,25 +398,25 @@
       border-radius: 12px;
       font-size: 12px;
       font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       display: none;
     }
   </style>
 </head>
 <body>
-  <!-- Экран загрузки v10.0.0.0 -->
+  <!-- Прелоадер -->
   <div id="preloader">
-    <div class="loader-art">
-      <svg viewBox="0 0 100 100" fill="none">
-        <circle cx="50" cy="50" r="38" stroke="url(#g1)" stroke-width="3" stroke-dasharray="10 6" />
-        <path d="M50 18L76 52L50 82L24 52L50 18Z" fill="url(#g2)" fill-opacity="0.28" stroke="#e9d5ff" stroke-width="2.5" />
-        <circle cx="50" cy="50" r="9" fill="#22d3ee" />
+    <div class="loader-frame">
+      <svg viewBox="0 0 120 120" width="96" height="96" fill="none">
+        <circle cx="60" cy="60" r="46" stroke="url(#lg1)" stroke-width="3" stroke-dasharray="12 6" />
+        <path d="M60 18L92 60L60 102L28 60L60 18Z" fill="url(#lg2)" fill-opacity="0.3" stroke="#f5d0fe" stroke-width="2.5" />
+        <circle cx="60" cy="60" r="12" fill="#22d3ee" />
         <defs>
-          <linearGradient id="g1" x1="0" y1="0" x2="100" y2="100">
+          <linearGradient id="lg1" x1="0" y1="0" x2="120" y2="120">
             <stop offset="0%" stop-color="#8b5cf6" />
             <stop offset="100%" stop-color="#22d3ee" />
           </linearGradient>
-          <linearGradient id="g2" x1="20" y1="15" x2="80" y2="85">
+          <linearGradient id="lg2" x1="25" y1="20" x2="95" y2="100">
             <stop offset="0%" stop-color="#ec4899" />
             <stop offset="100%" stop-color="#fbbf24" />
           </linearGradient>
@@ -464,531 +424,431 @@
       </svg>
     </div>
     <div class="anim-title" style="font-size: 24px; margin-top: 16px;">SHADOW HUNTER 10.0.0.0</div>
-    <div class="muted" id="loaderText" style="margin-top: 6px;">Пробуждаем тени и синхронизируем мир...</div>
+    <div class="muted" id="loaderText" style="margin-top: 6px;">Запускаем мир теней...</div>
     <div class="progress-track"><div class="progress-fill" id="loaderBar"></div></div>
-  </div>
-
-  <!-- Экран входа (Логин и Пароль) -->
-  <div id="authScreen">
-    <div class="auth-box">
-      <div class="anim-title" style="font-size: 22px; text-align: center;">ВХОД В SHADOW HUNTER</div>
-      <p class="muted" style="text-align: center; margin-top: 6px;">
-        Введите логин и пароль для доступа к профилю, портфелю и прогрессу.
-      </p>
-
-      <label class="muted">Логин</label>
-      <input id="loginInput" type="text" placeholder="Ваш логин (например, L'm или admin)" />
-
-      <label class="muted">Пароль</label>
-      <input id="passInput" type="password" placeholder="Введите пароль" />
-
-      <div class="row" style="margin-bottom: 12px;">
-        <label class="muted" style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
-          <input id="rememberMe" type="checkbox" checked style="width:auto; margin:0;" />
-          Запомнить вход на этом устройстве
-        </label>
-      </div>
-
-      <button class="btn" style="width:100%;" onclick="handleLoginOrRegister()">Войти / Создать профиль</button>
-      <div class="muted" style="margin-top:10px; text-align:center;">
-        Главный админ: логин <b>admin</b>, пароль <b>shadow10</b>. Обычные аккаунты не имеют доступа к админке.
-      </div>
-    </div>
   </div>
 
   <div class="toast" id="toastBox"></div>
 
-  <!-- Основной интерфейс игры -->
-  <div id="gameShell">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="top-line">
-          <div>
-            <span class="anim-title" style="font-size:16px;">SHADOW HUNTER v10</span>
-            <span class="badge" id="roleTag">PLAYER</span>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-sm btn-gold" id="adminBtn" style="display:none;" onclick="openAdminModal()">⚡ Админка</button>
-            <button class="btn btn-sm btn-ghost" onclick="logoutToAuth()">Выход</button>
-          </div>
+  <!-- Верхняя панель -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-line">
+        <div>
+          <span class="anim-title" style="font-size:16px;">SHADOW HUNTER v10</span>
+          <span class="badge" id="roleBadge">CREATOR</span>
         </div>
-        <div class="currency-line">
-          <div class="chip chip-coins">🪙 <span id="hudCoins">0</span></div>
-          <div class="chip chip-gems">💎 <span id="hudGems">0</span></div>
-          <div class="chip chip-inc">+<span id="hudIncome">0</span>/сек</div>
-          <div class="chip chip-event" id="hudEvent">🌑 Ивент</div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm btn-gold" id="adminOpenBtn" onclick="openAdminPanel()">⚡ Админка</button>
+          <a class="btn btn-sm btn-ghost" href="https://t.me/hehkm_yf" target="_blank" rel="noopener">TG @hehkm_yf</a>
         </div>
       </div>
-    </header>
+      <div class="currency-line">
+        <div class="chip chip-coins">🪙 <span id="hudCoins">0</span></div>
+        <div class="chip chip-gems">💎 <span id="hudGems">0</span></div>
+        <div class="chip chip-inc">+<span id="hudIncome">0</span>/сек</div>
+        <div class="chip chip-rank" id="hudRank">Ранг 1</div>
+      </div>
+    </div>
+  </header>
 
-    <main id="mainView"></main>
+  <main id="mainView"></main>
 
-    <nav class="bottom-nav">
-      <button class="bnav-btn active" data-nav="empire" onclick="setNav('empire', this)">
-        <span class="ic">🏙️</span><span>Империя</span>
-      </button>
-      <button class="bnav-btn" data-nav="shop" onclick="setNav('shop', this)">
-        <span class="ic">🛍️</span><span>Магазин</span>
-      </button>
-      <button class="bnav-btn" data-nav="games" onclick="setNav('games', this)">
-        <span class="ic">🎲</span><span>Игры</span>
-      </button>
-      <button class="bnav-btn" data-nav="quests" onclick="setNav('quests', this)">
-        <span class="ic">📜</span><span>Квесты</span>
-      </button>
-      <button class="bnav-btn" data-nav="profile" onclick="setNav('profile', this)">
-        <span class="ic">👤</span><span>Профиль</span>
-      </button>
-    </nav>
+  <!-- Нижняя навигация -->
+  <nav class="bottom-nav">
+    <button class="bnav-btn active" data-nav="empire" onclick="setNav('empire', this)">
+      <span>🏙️</span><span>Империя</span>
+    </button>
+    <button class="bnav-btn" data-nav="battle" onclick="setNav('battle', this)">
+      <span>⚔️</span><span>Битвы</span>
+    </button>
+    <button class="bnav-btn" data-nav="shop" onclick="setNav('shop', this)">
+      <span>🛍️</span><span>Магазин</span>
+    </button>
+    <button class="bnav-btn" data-nav="ranks" onclick="setNav('ranks', this)">
+      <span>🏅</span><span>Ранги</span>
+    </button>
+    <button class="bnav-btn" data-nav="profile" onclick="setNav('profile', this)">
+      <span>👤</span><span>Профиль</span>
+    </button>
+  </nav>
+
+  <!-- Модалка портфеля -->
+  <div class="modal-bg" id="portfolioModal" onclick="closeBg(event, 'portfolioModal')">
+    <div class="modal-card" id="portfolioBody"></div>
   </div>
 
-  <!-- Модалка чужого / своего портфеля -->
-  <div class="modal-bg" id="portfolioModal" onclick="closeModalBg(event, 'portfolioModal')">
-    <div class="modal-card" id="portfolioContent"></div>
-  </div>
-
-  <!-- Модалка Админки (только для CREATOR / ADMIN) -->
-  <div class="modal-bg" id="adminModal" onclick="closeModalBg(event, 'adminModal')">
+  <!-- Модалка Админки -->
+  <div class="modal-bg" id="adminModal" onclick="closeBg(event, 'adminModal')">
     <div class="modal-card">
       <div class="row">
-        <h3 class="anim-title" style="margin:0;">Админ-центр v10</h3>
+        <h3 class="anim-title" style="margin:0;">Панель Создателя (Никита)</h3>
         <button class="btn btn-sm btn-ghost" onclick="closeModal('adminModal')">✕</button>
       </div>
-      <p class="muted">Выдача валют, титулов, рамок, смена ивента и создание промокодов с лимитом активаций.</p>
+      <p class="muted">Выдача валют, любых из 16 рангов любому игроку, титулов и промокодов с лимитом активаций.</p>
 
       <label class="muted">Логин игрока</label>
-      <input id="admUser" type="text" placeholder="Например: L'm или ник игрока" />
+      <input id="admTargetLogin" type="text" value="L'm" />
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div>
           <label class="muted">Выдать монет</label>
-          <input id="admCoins" type="number" value="50000" />
+          <input id="admAddCoins" type="number" value="25000" />
         </div>
         <div>
-          <label class="muted">Выдать алмазов</label>
-          <input id="admGems" type="number" value="25" />
+          <label class="muted">Выдать алмазов (редко)</label>
+          <input id="admAddGems" type="number" value="5" />
         </div>
       </div>
 
-      <label class="muted">Выдать титул / легендарный статус</label>
-      <input id="admTitle" type="text" placeholder="Например: Повелитель Бездны" />
-      <button class="btn btn-sm btn-gold" style="width:100%;" onclick="admGiveResources()">Применить к игроку</button>
+      <label class="muted">Выдать / сменить ранг (1 из 16)</label>
+      <select id="admRankSelect"></select>
+
+      <button class="btn btn-sm btn-gold" style="width:100%;" onclick="admApplyPlayer()">Применить игроку</button>
 
       <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
 
-      <strong class="anim-title" style="font-size:15px;">Конструктор промокодов</strong>
-      <label class="muted">Код промокода</label>
-      <input id="promoCodeInput" type="text" placeholder="Например: ECLIPSE100" />
-
+      <strong class="anim-title" style="font-size:15px;">Создать промокод</strong>
+      <input id="admPromoCode" type="text" placeholder="Код (например: SHADOW999)" />
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div>
           <label class="muted">Кол-во активаций</label>
-          <input id="promoMaxUses" type="number" value="10" />
+          <input id="admPromoUses" type="number" value="5" />
         </div>
         <div>
           <label class="muted">Название приза</label>
-          <input id="promoPrizeTitle" type="text" value="Дар Теневого Магистра" />
+          <input id="admPromoPrize" type="text" value="Редкий Дар Бездны" />
         </div>
       </div>
-
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div>
-          <label class="muted">Монеты в промо</label>
-          <input id="promoCoins" type="number" value="100000" />
+          <label class="muted">Монеты</label>
+          <input id="admPromoCoins" type="number" value="30000" />
         </div>
         <div>
-          <label class="muted">Алмазы в промо</label>
-          <input id="promoGems" type="number" value="50" />
+          <label class="muted">Алмазы (редко)</label>
+          <input id="admPromoGems" type="number" value="2" />
         </div>
       </div>
-      <button class="btn btn-sm btn-gem" style="width:100%;" onclick="admCreatePromo()">Создать промокод</button>
-
-      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
-      <div class="row">
-        <div>
-          <strong>Сменить активный модификатор мира</strong>
-          <div class="muted" id="admCurrentEventLabel"></div>
-        </div>
-        <button class="btn btn-sm" onclick="admCycleEvent()">Следующий ивент</button>
-      </div>
+      <button class="btn btn-sm btn-gem" style="width:100%;" onclick="admSavePromo()">Создать промокод</button>
     </div>
   </div>
 
-  <!-- Универсальное инфо-окно -->
-  <div class="modal-bg" id="infoModal" onclick="closeModalBg(event, 'infoModal')">
+  <!-- Модалка Правил и Политики конфиденциальности -->
+  <div class="modal-bg" id="docModal" onclick="closeBg(event, 'docModal')">
     <div class="modal-card">
       <div class="row">
-        <h3 class="anim-title" id="infoTitle" style="margin:0;"></h3>
-        <button class="btn btn-sm btn-ghost" onclick="closeModal('infoModal')">✕</button>
+        <h3 class="anim-title" id="docTitle" style="margin:0;"></h3>
+        <button class="btn btn-sm btn-ghost" onclick="closeModal('docModal')">✕</button>
       </div>
-      <div id="infoBody" style="margin-top:10px; font-size:13px; line-height:1.5;"></div>
+      <div id="docContent" style="margin-top:10px; font-size:13px; line-height:1.55;"></div>
     </div>
   </div>
 
   <script>
-    const DB_KEY = "shadow_hunter_v10_users_db";
-    const SESSION_KEY = "shadow_hunter_v10_session";
-    const PROMOS_KEY = "shadow_hunter_v10_promos";
-    const CHAT_KEY = "shadow_hunter_v10_chat";
+    const MAX_LEVEL = 250;
+    const DB_KEY = "sh_v10_final_db";
+    const ACTIVE_KEY = "sh_v10_final_active";
+    const PROMO_KEY = "sh_v10_final_promos";
 
-    const EVENTS = [
-      { id: "eclipse", name: "🌑 Затмение Теней (x1.5 доход)", incomeMult: 1.5, gemBonus: 1 },
-      { id: "gold_rush", name: "✨ Золотой Шторм (x2 доход)", incomeMult: 2.0, gemBonus: 0 },
-      { id: "crystal_rain", name: "💎 Кристальный Дождь (+алмазы в играх)", incomeMult: 1.25, gemBonus: 3 }
+    // 16 типов рангов: заслуга через прогресс/достижения + свободная выдача в Админке
+    const RANKS_16 = [
+      { level: 1, name: "1. Тень Инициата" },
+      { level: 4, name: "2. Искатель Сумерек" },
+      { level: 8, name: "3. Клинок Ночи" },
+      { level: 14, name: "4. Страж Портала" },
+      { level: 22, name: "5. Охотник Бездны" },
+      { level: 32, name: "6. Мастер Призраков" },
+      { level: 45, name: "7. Повелитель Клинка" },
+      { level: 60, name: "8. Архитектор Теней" },
+      { level: 78, name: "9. Вестник Затмения" },
+      { level: 98, name: "10. Князь Сумерек" },
+      { level: 120, name: "11. Пожиратель Света" },
+      { level: 145, name: "12. Верховный Жнец" },
+      { level: 172, name: "13. Владыка Разлома" },
+      { level: 200, name: "14. Бессмертный Тень" },
+      { level: 225, name: "15. Император Бездны" },
+      { level: 250, name: "16. Абсолютный Монарх Бездны" }
     ];
 
-    const BUSINESSES = [
-      { id: "b1", name: "Теневой Киоск", costCoins: 300, income: 25, mult: 1.18 },
-      { id: "b2", name: "Кибер-Серверная", costCoins: 3500, income: 220, mult: 1.2 },
-      { id: "b3", name: "Аниме-Студия «Астрал»", costCoins: 42000, income: 2400, mult: 1.22 },
-      { id: "b4", name: "Цитадель Монарха", costCoins: 500000, income: 28000, mult: 1.25 }
+    const ACHIEVEMENTS_LIST = [
+      { id: "a_lvl5", title: "Восходящая Тень (Ур. 5)", check: u => u.level >= 5 },
+      { id: "a_lvl25", title: "Опытный Охотник (Ур. 25)", check: u => u.level >= 25 },
+      { id: "a_boss3", title: "Покоритель Боссов (3 победы)", check: u => (u.bossKills || 0) >= 3 },
+      { id: "a_coins100k", title: "Магнат Теней (100K монет)", check: u => u.coins >= 100000 }
     ];
 
-    // Товары: за монеты ("бедным и всем своё") и за алмазы ("богатым и везучим — легендарное")
-    const SHOP_ITEMS = [
-      { id: "bg_anime_city", cat: "bg", name: "Аниме: Неоновый Токио", priceType: "gems", price: 35, cls: "bg-anime_city", desc: "Аниме-фон профиля с неоновым светом" },
-      { id: "bg_shadow_aura", cat: "bg", name: "Аура: Бездна Теней", priceType: "coins", price: 15000, cls: "bg-shadow_aura", desc: "Глубокая теневая аура для профиля и портфеля" },
-      { id: "bg_sakura_eclipse", cat: "bg", name: "Аниме: Затмение Сакуры", priceType: "gems", price: 55, cls: "bg-sakura_eclipse", desc: "Редкий аниме-фон с розово-бирюзовым сиянием" },
-      { id: "bg_golden_monarch", cat: "bg", name: "Аура: Сияние Монарха", priceType: "gems", price: 80, cls: "bg-golden_monarch", desc: "Легендарный золотой фон для витрины" },
+    // SVG-иллюстрации для фонов, рамок, аватарок и боссов
+    const ART = {
+      bgAnime: `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a103c"/><stop offset="55%" stop-color="#581c87"/><stop offset="100%" stop-color="#0e7490"/></linearGradient></defs><rect width="320" height="120" fill="url(#sky1)"/><circle cx="245" cy="36" r="24" fill="#f472b6" opacity="0.65"/><path d="M0 120 L55 62 L110 120 Z" fill="#090b1a"/><path d="M85 120 L155 48 L225 120 Z" fill="#12162f"/><path d="M195 120 L265 68 L320 120 Z" fill="#080a16"/><circle cx="70" cy="28" r="2" fill="#22d3ee"/><circle cx="140" cy="20" r="2.5" fill="#fde047"/><circle cx="195" cy="40" r="2" fill="#e879f9"/></svg>`,
+      bgAura: `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="au1" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.75"/><stop offset="65%" stop-color="#1e1b4b" stop-opacity="0.9"/><stop offset="100%" stop-color="#070914"/></radialGradient></defs><rect width="320" height="120" fill="url(#au1)"/><path d="M20 95 Q160 15 300 95" stroke="#22d3ee" stroke-width="2" fill="none" opacity="0.6"/><path d="M40 105 Q160 35 280 105" stroke="#ec4899" stroke-width="2" fill="none" opacity="0.5"/></svg>`,
+      bgSakura: `<svg viewBox="0 0 320 120" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sk1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#3b0764"/><stop offset="50%" stop-color="#831843"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="320" height="120" fill="url(#sk1)"/><circle cx="250" cy="42" r="28" fill="#fda4af" opacity="0.75"/><circle cx="65" cy="34" r="6" fill="#f9a8d4" opacity="0.8"/><circle cx="115" cy="58" r="4" fill="#fbcfe8" opacity="0.75"/><circle cx="175" cy="26" r="5" fill="#f472b6" opacity="0.7"/></svg>`,
+      frameThumb: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#0d1124"/><circle cx="50" cy="50" r="36" fill="none" stroke="#c084fc" stroke-width="6"/><circle cx="50" cy="50" r="26" fill="#1e254a"/><path d="M38 56 L50 36 L62 56 Z" fill="#22d3ee"/></svg>`,
+      itemThumb: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="#121730"/><polygon points="50,14 82,50 50,86 18,50" fill="rgba(139,92,246,0.28)" stroke="#fbbf24" stroke-width="3"/><circle cx="50" cy="50" r="11" fill="#38bdf8"/></svg>`,
+      mobArt: `<svg viewBox="0 0 280 96" xmlns="http://www.w3.org/2000/svg"><rect width="280" height="96" fill="#130e26"/><circle cx="140" cy="48" r="34" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="2"/><polygon points="140,18 166,52 140,78 114,52" fill="#f43f5e" opacity="0.75"/><circle cx="128" cy="46" r="4" fill="#fff"/><circle cx="152" cy="46" r="4" fill="#fff"/></svg>`
+    };
 
-      { id: "frame_neon", cat: "frame", name: "Рамка: Неоновый Поток", priceType: "coins", price: 8000, cls: "ring-neon", desc: "Яркая неоновая рамка аватара" },
-      { id: "frame_gold", cat: "frame", name: "Рамка: Королевское Золото", priceType: "coins", price: 25000, cls: "ring-gold", desc: "Золотое обрамление аватара" },
-      { id: "frame_monarch", cat: "frame", name: "Рамка: Вращающийся Монарх", priceType: "gems", price: 60, cls: "ring-monarch", desc: "Динамическая легендарная рамка" },
-
-      // Взаимосвязанные предметы инвентаря
-      { id: "item_blade", cat: "item", name: "⚔️ Клинок Тени", priceType: "coins", price: 12000, desc: "+25% к доходу предприятий (усиливается Реликвией)" },
-      { id: "item_relic", cat: "item", name: "🔮 Реликвия Резонанса", priceType: "gems", price: 40, desc: "Даёт синергию +20% к Клинкам и +15% к шансу в костях/картах" },
-      { id: "item_crown", cat: "item", name: "👑 Печать Легенды", priceType: "gems", price: 90, desc: "Открывает легендарный цвет ника и +30% ко всем наградам" }
+    const SHOP_CATALOG = [
+      { id: "bg_anime", cat: "bg", name: "Аниме-сцена: Неоновый Горизонт", priceType: "gems", price: 6, art: ART.bgAnime, cls: "bgAnime", desc: "Аниме-пейзаж с неоновым светом в профиле и портфеле" },
+      { id: "bg_sakura", cat: "bg", name: "Аниме-сцена: Алое Затмение", priceType: "gems", price: 9, art: ART.bgSakura, cls: "bgSakura", desc: "Редкий фон с лепестками и лунным сиянием" },
+      { id: "bg_aura", cat: "bg", name: "Аура: Теневой Разлом", priceType: "coins", price: 18000, art: ART.bgAura, cls: "bgAura", desc: "Глубокая теневая аура за монеты" },
+      { id: "fr_neon", cat: "frame", name: "Рамка: Неоновый Импульс", priceType: "coins", price: 9000, art: ART.frameThumb, cls: "ring-neon", desc: "Яркая неоновая рамка для аватара" },
+      { id: "fr_monarch", cat: "frame", name: "Рамка: Вращающийся Монарх", priceType: "gems", price: 7, art: ART.frameThumb, cls: "ring-monarch", desc: "Редкая динамическая рамка за алмазы" },
+      { id: "it_blade", cat: "item", name: "Реликвия: Клинок Бездны", priceType: "coins", price: 14000, art: ART.itemThumb, desc: "+20% к силе атаки в боях и +15% к доходу" },
+      { id: "it_core", cat: "item", name: "Артефакт: Ядро Монарха", priceType: "gems", price: 8, art: ART.itemThumb, desc: "+30% к урону по боссам и редкий шанс алмазов" }
     ];
 
-    const QUESTS_3H = [
-      { id: "q3_tap", title: "Сделать 15 тапов по ядру империи", target: 15, rewardCoins: 4500, rewardGems: 2 },
-      { id: "q3_dice", title: "Сыграть 2 раза в Кости", target: 2, rewardCoins: 7000, rewardGems: 4 }
+    const BG_ART_MAP = {
+      bgAnime: ART.bgAnime,
+      bgSakura: ART.bgSakura,
+      bgAura: ART.bgAura
+    };
+
+    const MINI_UPGRADES = [
+      { key: "atkUp", label: "Заточка клинка (Атака)", baseCost: 1200, mult: 1.35, statGain: 12 },
+      { key: "hpUp", label: "Теневая броня (Макс. HP)", baseCost: 1000, mult: 1.32, statGain: 35 },
+      { key: "incUp", label: "Ускорение печати (Доход)", baseCost: 1500, mult: 1.38, statGain: 25 }
     ];
 
-    const QUESTS_24H = [
-      { id: "q24_cards", title: "Провести 3 карточных поединка", target: 3, rewardCoins: 35000, rewardGems: 12 },
-      { id: "q24_chat", title: "Написать 2 сообщения в общий чат", target: 2, rewardCoins: 20000, rewardGems: 8 }
-    ];
+    function makeUser(login, password, role = "PLAYER", rankLevel = 1) {
+      return {
+        login,
+        password,
+        role,
+        coins: role === "CREATOR" ? 250000 : 12000,
+        gems: role === "CREATOR" ? 50 : 2,
+        level: 1,
+        xp: 0,
+        rankLevel,
+        bossKills: 0,
+        avatar: "",
+        bgKey: role === "CREATOR" ? "bgAnime" : "bgAura",
+        frameClass: role === "CREATOR" ? "ring-monarch" : "ring-default",
+        owned: ["bgAura", "ring-default"],
+        upgrades: { atkUp: 0, hpUp: 0, incUp: 0 },
+        businesses: { b1: 1, b2: 0, b3: 0 },
+        usedPromos: []
+      };
+    }
 
     function loadDB() {
       let db = JSON.parse(localStorage.getItem(DB_KEY) || "null");
       if (!db) {
         db = {
-          "admin": createAccount("admin", "shadow10", "CREATOR", "Верховный Творец"),
-          "L'm": createAccount("L'm", "1234", "PLAYER", "Охотник Теней"),
-          "Aether": createAccount("Aether", "1234", "PLAYER", "Страж Портала"),
-          "Kira": createAccount("Kira", "1234", "PLAYER", "Мастер Карт")
+          "Никита": makeUser("Никита", "shadow10", "CREATOR", 250),
+          "L'm": makeUser("L'm", "1234", "PLAYER", 22),
+          "Aether": makeUser("Aether", "1234", "PLAYER", 8)
         };
-        db["admin"].coins = 500000;
-        db["admin"].gems = 250;
-        db["admin"].bg = "bg-golden_monarch";
-        db["admin"].frame = "ring-monarch";
-        db["admin"].owned = ["bg-golden_monarch", "ring-monarch", "item_blade", "item_relic", "item_crown"];
-
-        db["L'm"].coins = 280000;
-        db["L'm"].gems = 95;
-        db["L'm"].bg = "bg-anime_city";
-        db["L'm"].frame = "ring-neon";
-        db["L'm"].owned = ["bg-anime_city", "ring-neon", "item_blade", "item_relic"];
-
-        db["Aether"].coins = 140000;
-        db["Aether"].gems = 45;
-        db["Kira"].coins = 65000;
-        db["Kira"].gems = 20;
-        saveDB(db);
+        db["Никита"].owned = ["bgAnime", "bgSakura", "bgAura", "ring-monarch", "ring-neon", "it_blade", "it_core"];
+        db["L'm"].coins = 185000;
+        db["L'm"].gems = 5;
+        db["L'm"].level = 6;
+        db["L'm"].bgKey = "bgAnime";
+        db["L'm"].frameClass = "ring-neon";
+        db["L'm"].owned.push("bgAnime", "ring-neon", "it_blade");
+        db["Aether"].coins = 72000;
+        db["Aether"].level = 3;
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
       }
       return db;
     }
 
-    function saveDB(db) {
+    let db = loadDB();
+    let activeLogin = localStorage.getItem(ACTIVE_KEY) || "Никита";
+    if (!db[activeLogin]) activeLogin = Object.keys(db)[0];
+
+    let navTab = "empire";
+    let shopFilter = "all";
+    let enemy = generateEnemy(1);
+    let lastHitMsg = "Сражайтесь с мобами и боссами для XP и редких алмазов.";
+
+    function currentUser() {
+      return db[activeLogin];
+    }
+
+    function saveAll() {
+      localStorage.setItem(ACTIVE_KEY, activeLogin);
       localStorage.setItem(DB_KEY, JSON.stringify(db));
     }
 
-    function createAccount(login, password, role = "PLAYER", title = "Новичок Теней") {
-      const now = Date.now();
+    function toast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = "none"; }, 2300);
+    }
+
+    function xpForNextLevel(lvl) {
+      return Math.floor(250 * Math.pow(lvl, 1.28));
+    }
+
+    function getRankByUser(u) {
+      if (u.manualRankName) return u.manualRankName;
+      let chosen = RANKS_16[0];
+      for (const r of RANKS_16) {
+        if (u.level >= r.level || (u.rankLevel || 1) >= r.level) chosen = r.name;
+      }
+      return chosen;
+    }
+
+    function getAttackPower(u) {
+      const hasBlade = u.owned.includes("it_blade");
+      const hasCore = u.owned.includes("it_core");
+      let atk = 18 + u.level * 5 + (u.upgrades.atkUp || 0) * 12;
+      if (hasBlade) atk = Math.floor(atk * 1.2);
+      if (hasCore) atk = Math.floor(atk * 1.3);
+      return atk;
+    }
+
+    function getMaxHp(u) {
+      return 120 + u.level * 20 + (u.upgrades.hpUp || 0) * 35;
+    }
+
+    function getIncomePerSec(u) {
+      const base = (u.businesses.b1 || 0) * 25 + (u.businesses.b2 || 0) * 240 + (u.businesses.b3 || 0) * 2600;
+      const upBonus = (u.upgrades.incUp || 0) * 25;
+      const bladeMult = u.owned.includes("it_blade") ? 1.15 : 1;
+      return (base + upBonus) * bladeMult * (1 + (u.level - 1) * 0.05);
+    }
+
+    function generateEnemy(playerLvl) {
+      const isBoss = Math.random() < 0.35;
+      const namesMob = ["Теневой Волк", "Страж Руин", "Скиталец Бездны", "Искажённый Рыцарь"];
+      const namesBoss = ["Монарх Пепла", "Колосс Пустоты", "Дракон Сумерек"];
+      const scale = Math.max(1, playerLvl);
+      const maxHp = isBoss ? scale * 180 + 200 : scale * 75 + 80;
       return {
-        login,
-        password,
-        role: role === "CREATOR" ? "CREATOR" : "PLAYER",
-        title,
-        coins: 2500,
-        gems: 10,
-        level: 1,
-        xp: 0,
-        avatar: "",
-        bg: "bg-shadow_aura",
-        frame: "ring-default",
-        owned: ["bg-shadow_aura", "ring-default"],
-        equippedItems: [],
-        businesses: { b1: 1, b2: 0, b3: 0, b4: 0 },
-        q3Progress: {},
-        q3Claimed: [],
-        q3ResetAt: now + 3 * 3600 * 1000,
-        q24Progress: {},
-        q24Claimed: [],
-        q24ResetAt: now + 24 * 3600 * 1000,
-        usedPromos: [],
-        achievements: ["Первый шаг в тенях"],
-        lastSeen: now
+        isBoss,
+        name: isBoss
+          ? namesBoss[Math.floor(Math.random() * namesBoss.length)]
+          : namesMob[Math.floor(Math.random() * namesMob.length)],
+        hp: maxHp,
+        maxHp,
+        atk: isBoss ? scale * 9 + 15 : scale * 4 + 6,
+        rewardCoins: isBoss ? scale * 900 + 1500 : scale * 250 + 400,
+        rewardXp: isBoss ? scale * 120 + 140 : scale * 45 + 50,
+        gemChance: isBoss ? 0.35 : 0.08
       };
     }
 
-    let db = loadDB();
-    let currentUser = null;
-    let activeNav = "empire";
-    let shopTab = "all";
-    let gamesTab = "dice";
-    let eventIndex = 0;
-    let duelResultText = "Выберите тактику и начните карточный поединок!";
-    let playerCard = { name: "Клинок Бездны", atk: 65, def: 45 };
-    let enemyCard = { name: "Страж Сумерек", atk: 58, def: 42 };
-
-    function getCurrentEvent() {
-      return EVENTS[eventIndex % EVENTS.length];
-    }
-
-    function showToast(msg) {
-      const box = document.getElementById("toastBox");
-      box.textContent = msg;
-      box.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 2400);
-    }
-
-    // Запуск прелоадера
-    function runPreloader() {
-      const bar = document.getElementById("loaderBar");
-      const txt = document.getElementById("loaderText");
-      const steps = [
-        [25, "Загружаем тени и неоновые эффекты..."],
-        [58, "Проверяем профили и списки легенд..."],
-        [86, "Синхронизируем ивенты, квесты и промокоды..."],
-        [100, "Готово!"]
-      ];
-      let idx = 0;
-      const timer = setInterval(() => {
-        if (idx < steps.length) {
-          bar.style.width = steps[idx][0] + "%";
-          txt.textContent = steps[idx][1];
-          idx++;
-        } else {
-          clearInterval(timer);
-          setTimeout(() => {
-            document.getElementById("preloader").classList.add("hidden");
-            checkSavedSession();
-          }, 220);
-        }
-      }, 280);
-    }
-
-    function checkSavedSession() {
-      const savedLogin = localStorage.getItem(SESSION_KEY);
-      if (savedLogin && db[savedLogin]) {
-        loginWithAccount(db[savedLogin]);
-      } else {
-        document.getElementById("authScreen").classList.add("active");
+    function grantXp(u, amount) {
+      u.xp += amount;
+      while (u.level < MAX_LEVEL && u.xp >= xpForNextLevel(u.level)) {
+        u.xp -= xpForNextLevel(u.level);
+        u.level += 1;
+        toast(`Новый уровень: ${u.level} / ${MAX_LEVEL}!`);
+      }
+      if (u.level >= MAX_LEVEL) {
+        u.level = MAX_LEVEL;
+        u.xp = 0;
       }
     }
 
-    function handleLoginOrRegister() {
-      const login = (document.getElementById("loginInput").value || "").trim();
-      const pass = (document.getElementById("passInput").value || "").trim();
-      const remember = document.getElementById("rememberMe").checked;
-
-      if (!login || pass.length < 4) {
-        return showToast("Введите логин и пароль (минимум 4 символа)");
-      }
-
-      if (db[login]) {
-        if (db[login].password !== pass) {
-          return showToast("Неверный пароль для этого аккаунта");
-        }
-        if (remember) localStorage.setItem(SESSION_KEY, login);
-        loginWithAccount(db[login]);
-      } else {
-        // Новый аккаунт всегда создаётся как PLAYER (без прав админа)
-        const acc = createAccount(login, pass, "PLAYER", "Охотник Новичок");
-        db[login] = acc;
-        saveDB(db);
-        if (remember) localStorage.setItem(SESSION_KEY, login);
-        loginWithAccount(acc);
-        showToast(`Создан профиль ${login}`);
-      }
+    function fmt(n) {
+      const x = Math.floor(Number(n) || 0);
+      if (x >= 1e9) return (x / 1e9).toFixed(2) + "B";
+      if (x >= 1e6) return (x / 1e6).toFixed(2) + "M";
+      if (x >= 1e3) return (x / 1e3).toFixed(1) + "K";
+      return String(x);
     }
 
-    function loginWithAccount(acc) {
-      currentUser = acc;
-      refreshQuestTimers(currentUser);
-      document.getElementById("authScreen").classList.remove("active");
-      document.getElementById("gameShell").classList.add("active");
-
-      const isAdmin = currentUser.role === "CREATOR";
-      document.getElementById("roleTag").textContent = isAdmin ? "CREATOR" : "PLAYER";
-      document.getElementById("adminBtn").style.display = isAdmin ? "inline-flex" : "none";
-
-      // Офлайн-награда при возвращении
-      const now = Date.now();
-      const sec = Math.min(Math.max(0, Math.floor((now - (currentUser.lastSeen || now)) / 1000)), 28800);
-      const inc = calcIncomePerSec(currentUser);
-      if (sec > 8 && inc > 0) {
-        const gain = Math.floor(sec * inc * 0.5);
-        currentUser.coins += gain;
-        showToast(`Офлайн-доход: +${fmt(gain)} монет`);
-      }
-      currentUser.lastSeen = now;
-      saveCurrent();
-      renderAll();
-    }
-
-    function logoutToAuth() {
-      localStorage.removeItem(SESSION_KEY);
-      currentUser = null;
-      document.getElementById("gameShell").classList.remove("active");
-      document.getElementById("authScreen").classList.add("active");
-    }
-
-    function saveCurrent() {
-      if (!currentUser) return;
-      currentUser.lastSeen = Date.now();
-      db[currentUser.login] = currentUser;
-      saveDB(db);
-    }
-
-    function refreshQuestTimers(u) {
-      const now = Date.now();
-      if (now >= u.q3ResetAt) {
-        u.q3Progress = {};
-        u.q3Claimed = [];
-        u.q3ResetAt = now + 3 * 3600 * 1000;
-      }
-      if (now >= u.q24ResetAt) {
-        u.q24Progress = {};
-        u.q24Claimed = [];
-        u.q24ResetAt = now + 24 * 3600 * 1000;
-      }
-    }
-
-    function trackProgress(bucket, questId, step = 1) {
-      if (!currentUser) return;
-      refreshQuestTimers(currentUser);
-      const map = bucket === "3h" ? currentUser.q3Progress : currentUser.q24Progress;
-      map[questId] = (map[questId] || 0) + step;
-      saveCurrent();
-    }
-
-    function calcIncomePerSec(u = currentUser) {
-      if (!u) return 0;
-      let base = 0;
-      for (const b of BUSINESSES) {
-        base += (u.businesses[b.id] || 0) * b.income;
-      }
-      const hasBlade = u.equippedItems.includes("item_blade");
-      const hasRelic = u.equippedItems.includes("item_relic");
-      const hasCrown = u.equippedItems.includes("item_crown");
-
-      // Синергия предметов инвентаря
-      let synergy = 1;
-      if (hasBlade) synergy += 0.25;
-      if (hasBlade && hasRelic) synergy += 0.2; // связка Клинок + Реликвия
-      if (hasCrown) synergy += 0.3;
-
-      const lvlMult = 1 + (u.level - 1) * 0.1;
-      return base * lvlMult * synergy * getCurrentEvent().incomeMult;
-    }
-
-    function addXpAndCoins(coinsGain, xpGain = 20) {
-      currentUser.coins += coinsGain;
-      currentUser.xp += xpGain;
-      const need = currentUser.level * 400;
-      while (currentUser.xp >= need) {
-        currentUser.xp -= need;
-        currentUser.level += 1;
-        showToast(`Новый уровень: ${currentUser.level}!`);
-      }
-    }
-
-    function getNickClass(login, allSorted) {
-      const idx = allSorted.findIndex(x => x.login === login);
+    function getNickClass(login, sorted) {
+      const idx = sorted.findIndex(p => p.login === login);
       if (idx === 0) return "nick-top1";
       if (idx === 1) return "nick-top2";
       if (idx === 2) return "nick-top3";
       const u = db[login];
-      if (u && (u.role === "CREATOR" || u.equippedItems.includes("item_crown") || u.level >= 5)) {
-        return "nick-legend";
-      }
+      if (u && (u.role === "CREATOR" || u.level >= 20 || u.owned.includes("it_core"))) return "nick-legend";
       return "";
     }
 
-    function fmt(n) {
-      const num = Math.floor(Number(n) || 0);
-      if (num >= 1e9) return (num / 1e9).toFixed(2) + "B";
-      if (num >= 1e6) return (num / 1e6).toFixed(2) + "M";
-      if (num >= 1e3) return (num / 1e3).toFixed(1) + "K";
-      return String(num);
-    }
-
-    function setNav(nav, btn) {
-      activeNav = nav;
+    function setNav(tab, btn) {
+      navTab = tab;
       document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
-      renderAll();
+      render();
     }
 
     function renderHud() {
-      if (!currentUser) return;
-      document.getElementById("hudCoins").textContent = fmt(currentUser.coins);
-      document.getElementById("hudGems").textContent = fmt(currentUser.gems);
-      document.getElementById("hudIncome").textContent = fmt(calcIncomePerSec(currentUser));
-      document.getElementById("hudEvent").textContent = getCurrentEvent().name.split(" (")[0];
+      const u = currentUser();
+      document.getElementById("roleBadge").textContent = u.role;
+      document.getElementById("adminOpenBtn").style.display = u.role === "CREATOR" ? "inline-flex" : "none";
+      document.getElementById("hudCoins").textContent = fmt(u.coins);
+      document.getElementById("hudGems").textContent = fmt(u.gems);
+      document.getElementById("hudIncome").textContent = fmt(getIncomePerSec(u));
+      document.getElementById("hudRank").textContent = getRankByUser(u);
     }
 
-    function renderAll() {
+    function render() {
       renderHud();
+      const u = currentUser();
+      const sorted = Object.values(db).sort((a, b) => b.coins - a.coins);
       const view = document.getElementById("mainView");
-      const sortedPlayers = Object.values(db).sort((a, b) => b.coins - a.coins);
 
-      if (activeNav === "empire") {
+      if (navTab === "empire") {
+        const bizList = [
+          { id: "b1", name: "Теневой Киоск", base: 300, inc: 25, mult: 1.18 },
+          { id: "b2", name: "Кибер-Серверная", base: 4000, inc: 240, mult: 1.2 },
+          { id: "b3", name: "Цитадель Теней", base: 55000, inc: 2600, mult: 1.22 }
+        ];
         view.innerHTML = `
           <div class="screen">
-            <div class="card ${currentUser.bg}">
+            <div class="card">
+              <div class="visual-banner">${BG_ART_MAP[u.bgKey] || ART.bgAura}</div>
               <div class="row">
                 <div>
-                  <div class="anim-title" style="font-size:20px;">Империя Теней</div>
-                  <div class="muted">Уровень ${currentUser.level} • XP ${currentUser.xp}/${currentUser.level * 400}</div>
+                  <div class="anim-title" style="font-size:19px;">${u.login} • Ур. ${u.level}/${MAX_LEVEL}</div>
+                  <div class="muted">${getRankByUser(u)} • Разработчик: Никита</div>
                 </div>
-                <button class="btn btn-gold" onclick="tapEmpire()">⚡ Тап (+${fmt(25 * currentUser.level)})</button>
+                <button class="btn btn-sm btn-ghost" onclick="openPortfolio('${u.login}')">Портфель</button>
               </div>
+              <div class="hp-bar"><div class="xp-fill" style="width:${Math.min(100, Math.floor((u.xp / xpForNextLevel(u.level)) * 100))}%"></div></div>
+              <div class="muted" style="margin-top:4px;">Опыт: ${u.xp} / ${xpForNextLevel(u.level)} XP</div>
             </div>
 
-            ${BUSINESSES.map(b => {
-              const cnt = currentUser.businesses[b.id] || 0;
-              const cost = Math.floor(b.costCoins * Math.pow(b.mult, cnt));
+            <div class="card">
+              <strong class="anim-title" style="font-size:16px;">Мини-прокачка характеристик</strong>
+              ${MINI_UPGRADES.map(m => {
+                const lvl = u.upgrades[m.key] || 0;
+                const cost = Math.floor(m.baseCost * Math.pow(m.mult, lvl));
+                return `
+                  <div style="margin-top:10px;">
+                    <div class="row">
+                      <div><strong>${m.label}</strong> <span class="muted">(Ур. ${lvl})</span></div>
+                      <button class="btn btn-sm btn-gold" onclick="buyMiniUpgrade('${m.key}')">🪙 ${fmt(cost)}</button>
+                    </div>
+                    <div class="hp-bar"><div class="xp-fill" style="width:${Math.min(100, lvl * 6)}%"></div></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            ${bizList.map(b => {
+              const cnt = u.businesses[b.id] || 0;
+              const cost = Math.floor(b.base * Math.pow(b.mult, cnt));
               return `
                 <div class="card">
                   <div class="row">
                     <div>
                       <strong>${b.name}</strong> <span class="muted">(x${cnt})</span>
-                      <div class="muted">База: +${fmt(b.income)}/сек • Цена: 🪙 ${fmt(cost)}</div>
+                      <div class="muted">+${fmt(b.inc)}/сек база • Цена: 🪙 ${fmt(cost)}</div>
                     </div>
-                    <button class="btn btn-sm" onclick="buyBusiness('${b.id}')">Прокачать</button>
+                    <button class="btn btn-sm" onclick="buyBiz('${b.id}')">Улучшить</button>
                   </div>
                 </div>
               `;
             }).join("")}
 
             <div class="card">
-              <div class="row" style="margin-bottom:8px;">
-                <strong class="anim-title" style="font-size:16px;">Рейтинг Легенд (нажмите для просмотра портфеля)</strong>
-              </div>
-              ${sortedPlayers.map((p, i) => `
-                <div class="card" style="padding:10px; margin-bottom:8px; cursor:pointer;" onclick="openPortfolio('${p.login}')">
+              <strong class="anim-title" style="font-size:16px;">Рейтинг игроков</strong>
+              ${sorted.map((p, i) => `
+                <div class="card" style="padding:10px; margin-top:8px; margin-bottom:0; cursor:pointer;" onclick="openPortfolio('${p.login}')">
                   <div class="row">
                     <div>
                       <strong>#${i + 1}</strong>
-                      <span class="${getNickClass(p.login, sortedPlayers)}">${p.login}</span>
-                      ${p.role === "CREATOR" ? `<span class="badge">CREATOR</span>` : ""}
-                      <div class="muted">Титул: ${p.title} • Ур. ${p.level}</div>
+                      <span class="${getNickClass(p.login, sorted)}">${p.login}</span>
+                      <div class="muted">${getRankByUser(p)} • Ур. ${p.level}</div>
                     </div>
                     <strong style="color:var(--gold);">🪙 ${fmt(p.coins)}</strong>
                   </div>
@@ -997,36 +857,66 @@
             </div>
           </div>
         `;
-      } else if (activeNav === "shop") {
-        const filtered = SHOP_ITEMS.filter(it => shopTab === "all" || it.cat === shopTab);
+      } else if (navTab === "battle") {
+        const hpPct = Math.max(0, Math.min(100, Math.floor((enemy.hp / enemy.maxHp) * 100)));
+        view.innerHTML = `
+          <div class="screen">
+            <div class="card" id="enemyCard">
+              <div class="row">
+                <strong class="anim-title" style="font-size:18px;">${enemy.isBoss ? "👑 БОСС: " : "👾 МОБ: "}${enemy.name}</strong>
+                <span class="badge">${enemy.isBoss ? "Редкий дроп 💎" : "Охота за XP"}</span>
+              </div>
+              <div class="visual-banner" style="margin-top:8px;">${ART.mobArt}</div>
+              <div class="row"><span class="muted">Здоровье цели</span><strong>${fmt(enemy.hp)} / ${fmt(enemy.maxHp)} HP</strong></div>
+              <div class="hp-bar"><div class="hp-fill" style="width:${hpPct}%"></div></div>
+              <div class="muted" style="margin-top:8px;">Урон цели: ${enemy.atk} • Награда: 🪙 ${fmt(enemy.rewardCoins)} + ${enemy.rewardXp} XP</div>
+              <div style="display:flex; gap:8px; margin-top:12px;">
+                <button class="btn btn-crimson" style="flex:1;" onclick="attackEnemy()">⚔️ Атаковать (Урон ${getAttackPower(u)})</button>
+                <button class="btn btn-ghost" onclick="enemy = generateEnemy(u.level); render();">Новый враг</button>
+              </div>
+              <p class="muted" style="margin-top:10px; color:#e9d5ff;">${lastHitMsg}</p>
+            </div>
+
+            <div class="card">
+              <strong class="anim-title" style="font-size:16px;">Активация промокода</strong>
+              <input id="promoRedeemInput" type="text" placeholder="Введите промокод от администратора" />
+              <button class="btn btn-sm btn-gem" style="width:100%;" onclick="usePromoCode()">Забрать награду</button>
+            </div>
+          </div>
+        `;
+      } else if (navTab === "shop") {
+        const items = SHOP_CATALOG.filter(x => shopFilter === "all" || x.cat === shopFilter);
         view.innerHTML = `
           <div class="screen">
             <div class="card">
-              <div class="anim-title" style="font-size:20px;">Магазин Аур, Фонов и Реликвий</div>
-              <div class="muted">Монеты — для доступных улучшений, Алмазы — для легендарных предметов и аниме-фонов.</div>
+              <div class="anim-title" style="font-size:19px;">Магазин картинок, рамок и реликвий</div>
+              <div class="muted">Алмазы добываются редко — за них открываются легендарные сцены и рамки.</div>
             </div>
 
             <div class="tabs-bar">
-              <button class="pill-tab ${shopTab === "all" ? "active" : ""}" onclick="shopTab='all'; renderAll()">Всё</button>
-              <button class="pill-tab ${shopTab === "bg" ? "active" : ""}" onclick="shopTab='bg'; renderAll()">Аниме и Ауры</button>
-              <button class="pill-tab ${shopTab === "frame" ? "active" : ""}" onclick="shopTab='frame'; renderAll()">Рамки</button>
-              <button class="pill-tab ${shopTab === "item" ? "active" : ""}" onclick="shopTab='item'; renderAll()">Предметы</button>
+              <button class="pill-tab ${shopFilter === "all" ? "active" : ""}" onclick="shopFilter='all'; render()">Все</button>
+              <button class="pill-tab ${shopFilter === "bg" ? "active" : ""}" onclick="shopFilter='bg'; render()">Фоны и Аниме</button>
+              <button class="pill-tab ${shopFilter === "frame" ? "active" : ""}" onclick="shopFilter='frame'; render()">Рамки</button>
+              <button class="pill-tab ${shopFilter === "item" ? "active" : ""}" onclick="shopFilter='item'; render()">Реликвии</button>
             </div>
 
-            ${filtered.map(it => {
-              const isOwned = currentUser.owned.includes(it.id) || currentUser.owned.includes(it.cls);
-              const priceLabel = it.priceType === "gems" ? `💎 ${it.price}` : `🪙 ${fmt(it.price)}`;
-              const btnClass = it.priceType === "gems" ? "btn-gem" : "btn-gold";
+            ${items.map(it => {
+              const token = it.cls || it.id;
+              const isOwned = u.owned.includes(token);
+              const priceStr = it.priceType === "gems" ? `💎 ${it.price}` : `🪙 ${fmt(it.price)}`;
               return `
-                <div class="card ${it.cat === "bg" ? it.cls : ""}">
-                  <div class="row">
-                    <div style="max-width:72%;">
-                      <strong>${it.name}</strong>
-                      <div class="muted">${it.desc}</div>
+                <div class="card">
+                  <div class="row" style="align-items:flex-start;">
+                    <div style="display:flex; gap:10px; align-items:center;">
+                      <div class="shop-thumb">${it.art}</div>
+                      <div>
+                        <strong>${it.name}</strong>
+                        <div class="muted">${it.desc}</div>
+                      </div>
                     </div>
                     ${isOwned
-                      ? `<button class="btn btn-sm btn-ghost" onclick="equipShopItem('${it.id}')">Надеть</button>`
-                      : `<button class="btn btn-sm ${btnClass}" onclick="buyShopItem('${it.id}')">${priceLabel}</button>`
+                      ? `<button class="btn btn-sm btn-ghost" onclick="equipItem('${it.id}')">Надеть</button>`
+                      : `<button class="btn btn-sm ${it.priceType === "gems" ? "btn-gem" : "btn-gold"}" onclick="buyItem('${it.id}')">${priceStr}</button>`
                     }
                   </div>
                 </div>
@@ -1034,174 +924,71 @@
             }).join("")}
           </div>
         `;
-      } else if (activeNav === "games") {
-        view.innerHTML = `
-          <div class="screen">
-            <div class="tabs-bar">
-              <button class="pill-tab ${gamesTab === "dice" ? "active" : ""}" onclick="gamesTab='dice'; renderAll()">🎲 Игральные кости</button>
-              <button class="pill-tab ${gamesTab === "cards" ? "active" : ""}" onclick="gamesTab='cards'; renderAll()">🃏 Карточный турнир</button>
-              <button class="pill-tab ${gamesTab === "chat" ? "active" : ""}" onclick="gamesTab='chat'; renderAll()">🌐 Всемирный чат</button>
-            </div>
-
-            ${gamesTab === "dice" ? `
-              <div class="card" style="text-align:center;">
-                <div class="anim-title" style="font-size:20px;">Игральные Кости Теней</div>
-                <div class="muted">Бросьте два кубика: сумма ≥ 8 приносит выигрыш в монетах и алмазах!</div>
-                <div class="dice-row">
-                  <div class="die" id="die1">🎲</div>
-                  <div class="die" id="die2">🎲</div>
-                </div>
-                <label class="muted">Ставка монет</label>
-                <input id="diceBet" type="number" value="1000" />
-                <button class="btn btn-gold" style="width:100%;" onclick="rollDice()">Бросить кости</button>
-                <div class="muted" id="diceOutcome" style="margin-top:10px;"></div>
-              </div>
-            ` : gamesTab === "cards" ? `
-              <div class="card">
-                <div class="anim-title" style="font-size:20px;">Карточный Турнир</div>
-                <div class="muted">Побеждайте соперников колодой и забирайте призы в монетах и алмазах.</div>
-                <div class="cards-arena">
-                  <div class="duel-card">
-                    <div class="badge">ВАША КАРТА</div>
-                    <h4 style="margin:8px 0 4px;">${playerCard.name}</h4>
-                    <div class="muted">Атака: <b>${playerCard.atk}</b> • Защита: <b>${playerCard.def}</b></div>
-                  </div>
-                  <div class="duel-card">
-                    <div class="badge">СОПЕРНИК</div>
-                    <h4 style="margin:8px 0 4px;">${enemyCard.name}</h4>
-                    <div class="muted">Атака: <b>${enemyCard.atk}</b> • Защита: <b>${enemyCard.def}</b></div>
-                  </div>
-                </div>
-                <p style="text-align:center; margin:12px 0; font-weight:700; color:#67e8f9;">${duelResultText}</p>
-                <button class="btn" style="width:100%;" onclick="playCardRound()">Сыграть раунд турнира</button>
-              </div>
-            ` : `
-              <div class="card">
-                <div class="anim-title" style="font-size:18px; margin-bottom:8px;">Всемирный Чат Игроков</div>
-                <div class="chat-box" id="chatBox">${renderChatMessages(sortedPlayers)}</div>
-                <div style="display:flex; gap:6px; margin-top:10px;">
-                  <input id="chatInput" type="text" placeholder="Написать всем в чат..." style="margin:0;" />
-                  <button class="btn btn-sm" onclick="sendChatMsg()">Отправить</button>
-                </div>
-              </div>
-            `}
-           </div>
-        `;
-      } else if (activeNav === "quests") {
-        refreshQuestTimers(currentUser);
-        const rem3 = Math.max(1, Math.ceil((currentUser.q3ResetAt - Date.now()) / 60000));
-        const rem24 = Math.max(1, Math.ceil((currentUser.q24ResetAt - Date.now()) / 3600000));
+      } else if (navTab === "ranks") {
         view.innerHTML = `
           <div class="screen">
             <div class="card">
-              <div class="row">
-                <strong class="anim-title" style="font-size:17px;">Квесты каждые 3 часа</strong>
-                <span class="badge">Обновление через ${rem3} мин</span>
-              </div>
-              ${QUESTS_3H.map(q => {
-                const prog = currentUser.q3Progress[q.id] || 0;
-                const done = prog >= q.target;
-                const claimed = currentUser.q3Claimed.includes(q.id);
-                return `
-                  <div class="card" style="padding:10px; margin-top:10px; margin-bottom:0;">
-                    <div class="row">
-                      <div>
-                        <strong>${q.title}</strong>
-                        <div class="muted">Прогресс: ${Math.min(prog, q.target)}/${q.target} • Награда: 🪙 ${fmt(q.rewardCoins)} + 💎 ${q.rewardGems}</div>
-                      </div>
-                      <button class="btn btn-sm ${done && !claimed ? "btn-gold" : "btn-ghost"}" onclick="claimQuest('3h', '${q.id}')">
-                        ${claimed ? "Забрано" : done ? "Забрать" : "В пути"}
-                      </button>
+              <div class="anim-title" style="font-size:19px;">16 Рангов Охотника Теней</div>
+              <div class="muted">Ранги открываются с ростом уровня до ${MAX_LEVEL} и достижений, а в Админке выдаются вручную любому игроку.</div>
+            </div>
+
+            ${RANKS_16.map(r => {
+              const unlocked = u.level >= r.level || (u.rankLevel || 1) >= r.level || getRankByUser(u) === r.name;
+              return `
+                <div class="card" style="padding:10px 12px; opacity:${unlocked ? "1" : "0.62"};">
+                  <div class="row">
+                    <div>
+                      <strong>${r.name}</strong>
+                      <div class="muted">Требуемый уровень: ${r.level}</div>
                     </div>
+                    <span class="badge">${unlocked ? "Открыт" : "Закрыт"}</span>
                   </div>
-                `;
-              }).join("")}
-            </div>
-
-            <div class="card">
-              <div class="row">
-                <strong class="anim-title" style="font-size:17px;">Квесты каждые 24 часа</strong>
-                <span class="badge">Обновление через ${rem24} ч</span>
-              </div>
-              ${QUESTS_24H.map(q => {
-                const prog = currentUser.q24Progress[q.id] || 0;
-                const done = prog >= q.target;
-                const claimed = currentUser.q24Claimed.includes(q.id);
-                return `
-                  <div class="card" style="padding:10px; margin-top:10px; margin-bottom:0;">
-                    <div class="row">
-                      <div>
-                        <strong>${q.title}</strong>
-                        <div class="muted">Прогресс: ${Math.min(prog, q.target)}/${q.target} • Награда: 🪙 ${fmt(q.rewardCoins)} + 💎 ${q.rewardGems}</div>
-                      </div>
-                      <button class="btn btn-sm ${done && !claimed ? "btn-gold" : "btn-ghost"}" onclick="claimQuest('24h', '${q.id}')">
-                        ${claimed ? "Забрано" : done ? "Забрать" : "В пути"}
-                      </button>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-
-            <div class="card">
-              <strong class="anim-title" style="font-size:16px;">Активация промокода</strong>
-              <input id="userPromoInput" type="text" placeholder="Введите промокод от администратора" />
-              <button class="btn btn-sm btn-gem" style="width:100%;" onclick="redeemPromo()">Активировать промокод</button>
-            </div>
-          </div>
-        `;
-      } else if (activeNav === "profile") {
-        const fallbackAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1b2242"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#c084fc" font-size="38" font-family="sans-serif">SH</text></svg>`);
-        view.innerHTML = `
-          <div class="screen">
-            <div class="card ${currentUser.bg}">
-              <div class="row" style="justify-content:flex-start; gap:14px;">
-                <div class="avatar-ring ${currentUser.frame}">
-                  <img src="${currentUser.avatar || fallbackAvatar}" alt="ava" />
                 </div>
-                <div>
-                  <div class="${getNickClass(currentUser.login, sortedPlayers)}" style="font-size:18px;">${currentUser.login}</div>
-                  <div class="muted">Титул: <b>${currentUser.title}</b></div>
-                  <div class="muted">Уровень: ${currentUser.level} • Роль: ${currentUser.role}</div>
-                  <button class="btn btn-sm btn-ghost" style="margin-top:6px;" onclick="openPortfolio('${currentUser.login}')">Открыть мой портфель</button>
-                </div>
-              </div>
-
-              <label class="muted" style="margin-top:12px;">Сменить аватар из галереи</label>
-              <input type="file" accept="image/*" onchange="uploadAvatar(event)" />
-            </div>
-
-            <div class="card">
-              <strong class="anim-title" style="font-size:16px;">Инвентарь и синергия предметов</strong>
-              <div class="muted" style="margin-bottom:8px;">Нажмите на предмет, чтобы надеть или снять его в портфеле.</div>
-              ${currentUser.owned.filter(id => id.startsWith("item_")).length === 0
-                ? `<div class="muted">Предметов пока нет — загляните в Магазин.</div>`
-                : currentUser.owned.filter(id => id.startsWith("item_")).map(id => {
-                    const meta = SHOP_ITEMS.find(x => x.id === id);
-                    const eq = currentUser.equippedItems.includes(id);
-                    return `
-                      <div class="row" style="padding:7px 0; border-bottom:1px solid var(--border);">
-                        <div>
-                          <strong>${meta ? meta.name : id}</strong>
-                          <div class="muted">${meta ? meta.desc : ""}</div>
-                        </div>
-                        <button class="btn btn-sm ${eq ? "btn-gold" : "btn-ghost"}" onclick="toggleEquipItem('${id}')">
-                          ${eq ? "Надето" : "Надеть"}
-                        </button>
-                      </div>
-                    `;
-                  }).join("")
-              }
-            </div>
+              `;
+            }).join("")}
 
             <div class="card">
               <strong class="anim-title" style="font-size:16px;">Достижения</strong>
-              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
-                ${currentUser.achievements.map(a => `<span class="badge">🏅 ${a}</span>`).join("")}
+              ${ACHIEVEMENTS_LIST.map(a => {
+                const done = a.check(u);
+                return `<div class="muted" style="margin-top:6px; color:${done ? "#34d399" : "var(--muted)"};">${done ? "🏅" : "○"} ${a.title}</div>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      } else if (navTab === "profile") {
+        const fallbackAva = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1b2242"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#c084fc" font-size="38" font-family="sans-serif">SH</text></svg>`);
+        view.innerHTML = `
+          <div class="screen">
+            <div class="card">
+              <div class="visual-banner">${BG_ART_MAP[u.bgKey] || ART.bgAura}</div>
+              <div class="row" style="justify-content:flex-start; gap:12px;">
+                <div class="avatar-ring ${u.frameClass}">
+                  <img src="${u.avatar || fallbackAva}" alt="avatar" />
+                </div>
+                <div>
+                  <div class="${getNickClass(u.login, sorted)}" style="font-size:18px;">${u.login}</div>
+                  <div class="muted">${getRankByUser(u)}</div>
+                  <div class="muted">Уровень ${u.level}/${MAX_LEVEL} • Разработчик: Никита</div>
+                </div>
               </div>
-              <div class="row" style="margin-top:14px;">
-                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="showRulesV10()">📜 Правила игры</button>
-                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="showPrivacyV10()">🔒 Конфиденциальность</button>
+              <label class="muted" style="margin-top:12px;">Загрузить свой аватар из галереи</label>
+              <input type="file" accept="image/*" onchange="onAvatarFile(event)" />
+            </div>
+
+            <div class="card">
+              <strong class="anim-title" style="font-size:16px;">Смена пароля аккаунта</strong>
+              <input id="newPassInput" type="password" placeholder="Новый пароль (минимум 4 символа)" />
+              <button class="btn btn-sm" style="width:100%;" onclick="changePassword()">Сохранить новый пароль</button>
+            </div>
+
+            <div class="card">
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="openDoc('rules')">📜 Правила игры</button>
+                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="openDoc('privacy')">🔒 Конфиденциальность</button>
+              </div>
+              <div class="muted" style="margin-top:10px; text-align:center;">
+                Разработчик: <b>Никита</b> • Telegram: <a href="https://t.me/hehkm_yf" target="_blank" style="color:#67e8f9;">@hehkm_yf</a>
               </div>
             </div>
           </div>
@@ -1209,347 +996,269 @@
       }
     }
 
-    function tapEmpire() {
-      const gain = 25 * currentUser.level * getCurrentEvent().incomeMult;
-      addXpAndCoins(gain, 10);
-      trackProgress("3h", "q3_tap", 1);
-      saveCurrent();
-      renderAll();
+    function buyMiniUpgrade(key) {
+      const u = currentUser();
+      const m = MINI_UPGRADES.find(x => x.key === key);
+      const lvl = u.upgrades[key] || 0;
+      const cost = Math.floor(m.baseCost * Math.pow(m.mult, lvl));
+      if (u.coins < cost) return toast("Недостаточно монет");
+      u.coins -= cost;
+      u.upgrades[key] = lvl + 1;
+      grantXp(u, 25);
+      saveAll();
+      render();
     }
 
-    function buyBusiness(id) {
-      const b = BUSINESSES.find(x => x.id === id);
-      const cnt = currentUser.businesses[id] || 0;
-      const cost = Math.floor(b.costCoins * Math.pow(b.mult, cnt));
-      if (currentUser.coins < cost) return showToast("Недостаточно монет");
-      currentUser.coins -= cost;
-      currentUser.businesses[id] = cnt + 1;
-      addXpAndCoins(0, 45);
-      saveCurrent();
-      renderAll();
+    function buyBiz(id) {
+      const u = currentUser();
+      const map = { b1: [300, 1.18], b2: [4000, 1.2], b3: [55000, 1.22] };
+      const [base, mult] = map[id];
+      const cnt = u.businesses[id] || 0;
+      const cost = Math.floor(base * Math.pow(mult, cnt));
+      if (u.coins < cost) return toast("Недостаточно монет");
+      u.coins -= cost;
+      u.businesses[id] = cnt + 1;
+      grantXp(u, 40);
+      saveAll();
+      render();
     }
 
-    function buyShopItem(id) {
-      const it = SHOP_ITEMS.find(x => x.id === id);
+    function attackEnemy() {
+      const u = currentUser();
+      const dmg = getAttackPower(u);
+      enemy.hp -= dmg;
+      const card = document.getElementById("enemyCard");
+      if (card) {
+        card.classList.remove("hit-flash");
+        void card.offsetWidth;
+        card.classList.add("hit-flash");
+      }
+
+      if (enemy.hp <= 0) {
+        u.coins += enemy.rewardCoins;
+        grantXp(u, enemy.rewardXp);
+        let gemMsg = "";
+        if (Math.random() < enemy.gemChance) {
+          const dropGems = enemy.isBoss ? 2 : 1;
+          u.gems += dropGems;
+          gemMsg = ` + редкий дроп 💎 ${dropGems}!`;
+        }
+        if (enemy.isBoss) u.bossKills = (u.bossKills || 0) + 1;
+        lastHitMsg = `Победа над ${enemy.name}! Получено 🪙 ${fmt(enemy.rewardCoins)}, +${enemy.rewardXp} XP${gemMsg}`;
+        enemy = generateEnemy(u.level);
+      } else {
+        lastHitMsg = `Вы нанесли ${dmg} урона. У ${enemy.name} осталось ${fmt(enemy.hp)} HP.`;
+      }
+      saveAll();
+      render();
+    }
+
+    function buyItem(id) {
+      const u = currentUser();
+      const it = SHOP_CATALOG.find(x => x.id === id);
       if (!it) return;
       if (it.priceType === "gems") {
-        if (currentUser.gems < it.price) return showToast("Недостаточно алмазов");
-        currentUser.gems -= it.price;
+        if (u.gems < it.price) return toast("Недостаточно алмазов");
+        u.gems -= it.price;
       } else {
-        if (currentUser.coins < it.price) return showToast("Недостаточно монет");
-        currentUser.coins -= it.price;
+        if (u.coins < it.price) return toast("Недостаточно монет");
+        u.coins -= it.price;
       }
-      const token = it.cat === "bg" ? it.cls : it.cat === "frame" ? it.cls : it.id;
-      if (!currentUser.owned.includes(token)) currentUser.owned.push(token);
-      if (it.cat === "bg") currentUser.bg = it.cls;
-      if (it.cat === "frame") currentUser.frame = it.cls;
-      if (it.cat === "item" && !currentUser.equippedItems.includes(it.id)) currentUser.equippedItems.push(it.id);
-      if (!currentUser.achievements.includes("Коллекционер Теней")) currentUser.achievements.push("Коллекционер Теней");
-      saveCurrent();
-      showToast(`Куплено: ${it.name}`);
-      renderAll();
+      const token = it.cls || it.id;
+      if (!u.owned.includes(token)) u.owned.push(token);
+      if (it.cat === "bg") u.bgKey = it.cls;
+      if (it.cat === "frame") u.frameClass = it.cls;
+      saveAll();
+      toast(`Куплено: ${it.name}`);
+      render();
     }
 
-    function equipShopItem(id) {
-      const it = SHOP_ITEMS.find(x => x.id === id);
+    function equipItem(id) {
+      const u = currentUser();
+      const it = SHOP_CATALOG.find(x => x.id === id);
       if (!it) return;
-      if (it.cat === "bg") currentUser.bg = it.cls;
-      if (it.cat === "frame") currentUser.frame = it.cls;
-      if (it.cat === "item" && !currentUser.equippedItems.includes(it.id)) currentUser.equippedItems.push(it.id);
-      saveCurrent();
-      showToast(`Применено: ${it.name}`);
-      renderAll();
+      if (it.cat === "bg") u.bgKey = it.cls;
+      if (it.cat === "frame") u.frameClass = it.cls;
+      saveAll();
+      toast(`Применено: ${it.name}`);
+      render();
     }
 
-    function toggleEquipItem(id) {
-      const idx = currentUser.equippedItems.indexOf(id);
-      if (idx >= 0) currentUser.equippedItems.splice(idx, 1);
-      else currentUser.equippedItems.push(id);
-      saveCurrent();
-      renderAll();
-    }
-
-    function uploadAvatar(e) {
+    function onAvatarFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+      const r = new FileReader();
+      r.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = 180;
-          canvas.height = 180;
-          canvas.getContext("2d").drawImage(img, 0, 0, 180, 180);
-          currentUser.avatar = canvas.toDataURL("image/jpeg", 0.8);
-          saveCurrent();
-          showToast("Аватар обновлён");
-          renderAll();
+          const c = document.createElement("canvas");
+          c.width = 180;
+          c.height = 180;
+          c.getContext("2d").drawImage(img, 0, 0, 180, 180);
+          currentUser().avatar = c.toDataURL("image/jpeg", 0.8);
+          saveAll();
+          toast("Аватар обновлён");
+          render();
         };
-        img.src = reader.result;
+        img.src = r.result;
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(file);
     }
 
-    function rollDice() {
-      const bet = Math.max(100, Number(document.getElementById("diceBet").value || 100));
-      if (currentUser.coins < bet) return showToast("Недостаточно монет для ставки");
-      currentUser.coins -= bet;
-      trackProgress("3h", "q3_dice", 1);
-
-      const d1 = document.getElementById("die1");
-      const d2 = document.getElementById("die2");
-      d1.classList.add("rolling");
-      d2.classList.add("rolling");
-
-      setTimeout(() => {
-        const r1 = Math.floor(Math.random() * 6) + 1;
-        const r2 = Math.floor(Math.random() * 6) + 1;
-        d1.textContent = r1;
-        d2.textContent = r2;
-        d1.classList.remove("rolling");
-        d2.classList.remove("rolling");
-
-        const sum = r1 + r2;
-        const relicBonus = currentUser.equippedItems.includes("item_relic") ? 1.15 : 1;
-        if (sum >= 8) {
-          const winCoins = Math.floor(bet * 2 * relicBonus);
-          const winGems = getCurrentEvent().gemBonus + (sum >= 11 ? 2 : 1);
-          addXpAndCoins(winCoins, 25);
-          currentUser.gems += winGems;
-          document.getElementById("diceOutcome").innerHTML = `<b style="color:#34d399;">Победа! Сумма ${sum}: +🪙 ${fmt(winCoins)} и +💎 ${winGems}</b>`;
-        } else {
-          document.getElementById("diceOutcome").innerHTML = `<span style="color:#fb7185;">Сумма ${sum} — удача ускользнула. Попробуйте ещё!</span>`;
-        }
-        saveCurrent();
-        renderHud();
-      }, 260);
+    function changePassword() {
+      const val = (document.getElementById("newPassInput").value || "").trim();
+      if (val.length < 4) return toast("Пароль должен быть не короче 4 символов");
+      currentUser().password = val;
+      saveAll();
+      document.getElementById("newPassInput").value = "";
+      toast("Пароль в кабинете обновлён");
     }
 
-    function playCardRound() {
-      trackProgress("24h", "q24_cards", 1);
-      const relicBonus = currentUser.equippedItems.includes("item_relic") ? 12 : 0;
-      const pPower = playerCard.atk + Math.floor(playerCard.def * 0.4) + relicBonus + Math.floor(Math.random() * 25);
-      const ePower = enemyCard.atk + Math.floor(enemyCard.def * 0.4) + Math.floor(Math.random() * 25);
-
-      if (pPower >= ePower) {
-        const prizeCoins = 4500;
-        const prizeGems = 3 + getCurrentEvent().gemBonus;
-        addXpAndCoins(prizeCoins, 35);
-        currentUser.gems += prizeGems;
-        duelResultText = `🏆 Вы победили (${pPower} против ${ePower})! Награда: +🪙 ${fmt(prizeCoins)} и +💎 ${prizeGems}`;
-      } else {
-        duelResultText = `⚔️ Соперник сильнее (${pPower} против ${ePower}). Соберите новую комбинацию!`;
-      }
-      enemyCard = {
-        name: ["Тёмный Жнец", "Призрак Арены", "Валькирия Теней"][Math.floor(Math.random() * 3)],
-        atk: 50 + Math.floor(Math.random() * 35),
-        def: 35 + Math.floor(Math.random() * 30)
-      };
-      saveCurrent();
-      renderAll();
-    }
-
-    function renderChatMessages(sortedPlayers) {
-      const msgs = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
-      if (!msgs.length) {
-        return `<div class="muted">Чат пока пуст — напишите первое сообщение!</div>`;
-      }
-      return msgs.map(m => `
-        <div class="chat-msg">
-          <div class="row">
-            <span style="cursor:pointer;" onclick="openPortfolio('${m.sender}')">
-              <strong class="${getNickClass(m.sender, sortedPlayers)}">${m.sender}</strong>
-              <span class="badge">${m.title}</span>
-            </span>
-            <span class="muted">${m.time}</span>
-          </div>
-          <div style="margin-top:4px; font-size:13px;">${escapeHtml(m.text)}</div>
-        </div>
-      `).join("");
-    }
-
-    function sendChatMsg() {
-      const inp = document.getElementById("chatInput");
-      const text = (inp.value || "").trim();
-      if (!text) return;
-      const msgs = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
-      const now = new Date();
-      msgs.push({
-        sender: currentUser.login,
-        title: currentUser.title,
-        text,
-        time: now.toTimeString().slice(0, 5)
-      });
-      localStorage.setItem(CHAT_KEY, JSON.stringify(msgs.slice(-40)));
-      inp.value = "";
-      trackProgress("24h", "q24_chat", 1);
-      saveCurrent();
-      renderAll();
-    }
-
-    function claimQuest(bucket, qId) {
-      refreshQuestTimers(currentUser);
-      const list = bucket === "3h" ? QUESTS_3H : QUESTS_24H;
-      const progMap = bucket === "3h" ? currentUser.q3Progress : currentUser.q24Progress;
-      const claimedList = bucket === "3h" ? currentUser.q3Claimed : currentUser.q24Claimed;
-      const q = list.find(x => x.id === qId);
-      if (!q || claimedList.includes(qId)) return;
-      if ((progMap[qId] || 0) < q.target) return showToast("Задание ещё не выполнено");
-
-      claimedList.push(qId);
-      addXpAndCoins(q.rewardCoins, 40);
-      currentUser.gems += q.rewardGems;
-      saveCurrent();
-      showToast(`Награда получена: +🪙 ${fmt(q.rewardCoins)}, +💎 ${q.rewardGems}`);
-      renderAll();
-    }
-
-    function redeemPromo() {
-      const code = (document.getElementById("userPromoInput").value || "").trim().toUpperCase();
-      if (!code) return;
-      if (currentUser.usedPromos.includes(code)) return showToast("Вы уже активировали этот промокод");
-
-      const promos = JSON.parse(localStorage.getItem(PROMOS_KEY) || "{}");
-      const p = promos[code];
-      if (!p) return showToast("Промокод не найден");
-      if (p.usesLeft <= 0) return showToast("Лимит активаций промокода исчерпан");
-
-      p.usesLeft -= 1;
-      promos[code] = p;
-      localStorage.setItem(PROMOS_KEY, JSON.stringify(promos));
-
-      currentUser.usedPromos.push(code);
-      addXpAndCoins(p.coins, 50);
-      currentUser.gems += p.gems;
-      saveCurrent();
-      showToast(`Приз «${p.prizeTitle}»: +🪙 ${fmt(p.coins)}, +💎 ${p.gems}`);
-      renderAll();
-    }
-
-    // Админ-функции (только при роли CREATOR)
-    function openAdminModal() {
-      if (!currentUser || currentUser.role !== "CREATOR") {
-        return showToast("Доступ запрещён: нужна роль CREATOR");
-      }
-      document.getElementById("admCurrentEventLabel").textContent = getCurrentEvent().name;
+    function openAdminPanel() {
+      if (currentUser().role !== "CREATOR") return toast("Доступ только у Создателя");
+      const sel = document.getElementById("admRankSelect");
+      sel.innerHTML = RANKS_16.map(r => `<option value="${r.name}">${r.name}</option>`).join("");
       document.getElementById("adminModal").classList.add("open");
     }
 
-    function admGiveResources() {
-      if (currentUser.role !== "CREATOR") return;
-      const targetLogin = (document.getElementById("admUser").value || currentUser.login).trim();
-      const target = db[targetLogin];
-      if (!target) return showToast("Игрок с таким логином не найден");
+    function admApplyPlayer() {
+      if (currentUser().role !== "CREATOR") return;
+      const login = (document.getElementById("admTargetLogin").value || "").trim();
+      if (!login) return;
+      if (!db[login]) {
+        db[login] = makeUser(login, "1234", "PLAYER", 1);
+      }
+      const target = db[login];
+      const addC = Math.max(0, Number(document.getElementById("admAddCoins").value || 0));
+      const addG = Math.max(0, Number(document.getElementById("admAddGems").value || 0));
+      const chosenRank = document.getElementById("admRankSelect").value;
 
-      const c = Math.max(0, Number(document.getElementById("admCoins").value || 0));
-      const g = Math.max(0, Number(document.getElementById("admGems").value || 0));
-      const title = (document.getElementById("admTitle").value || "").trim();
-
-      target.coins += c;
-      target.gems += g;
-      if (title) target.title = title;
-      saveDB(db);
-      if (target.login === currentUser.login) currentUser = target;
-      showToast(`Выдано для ${target.login}: +🪙 ${fmt(c)}, +💎 ${g}`);
-      renderAll();
+      target.coins += addC;
+      target.gems += addG;
+      target.manualRankName = chosenRank;
+      saveAll();
+      toast(`Обновлён ${login}: выдан ранг «${chosenRank}»`);
+      render();
     }
 
-    function admCreatePromo() {
-      if (currentUser.role !== "CREATOR") return;
-      const code = (document.getElementById("promoCodeInput").value || "").trim().toUpperCase();
-      const maxUses = Math.max(1, Number(document.getElementById("promoMaxUses").value || 1));
-      const prizeTitle = (document.getElementById("promoPrizeTitle").value || "Награда Творца").trim();
-      const coins = Math.max(0, Number(document.getElementById("promoCoins").value || 0));
-      const gems = Math.max(0, Number(document.getElementById("promoGems").value || 0));
+    function admSavePromo() {
+      if (currentUser().role !== "CREATOR") return;
+      const code = (document.getElementById("admPromoCode").value || "").trim().toUpperCase();
+      if (!code) return toast("Введите код промокода");
+      const uses = Math.max(1, Number(document.getElementById("admPromoUses").value || 1));
+      const prize = (document.getElementById("admPromoPrize").value || "Приз от Никиты").trim();
+      const coins = Math.max(0, Number(document.getElementById("admPromoCoins").value || 0));
+      const gems = Math.max(0, Number(document.getElementById("admPromoGems").value || 0));
 
-      if (!code) return showToast("Укажите код промокода");
-      const promos = JSON.parse(localStorage.getItem(PROMOS_KEY) || "{}");
-      promos[code] = { prizeTitle, coins, gems, usesLeft: maxUses };
-      localStorage.setItem(PROMOS_KEY, JSON.stringify(promos));
-      showToast(`Промокод ${code} создан (активаций: ${maxUses})`);
+      const promos = JSON.parse(localStorage.getItem(PROMO_KEY) || "{}");
+      promos[code] = { prize, coins, gems, left: uses };
+      localStorage.setItem(PROMO_KEY, JSON.stringify(promos));
+      toast(`Промокод ${code} создан (активаций: ${uses})`);
     }
 
-    function admCycleEvent() {
-      if (currentUser.role !== "CREATOR") return;
-      eventIndex = (eventIndex + 1) % EVENTS.length;
-      document.getElementById("admCurrentEventLabel").textContent = getCurrentEvent().name;
-      showToast(`Активирован: ${getCurrentEvent().name}`);
-      renderAll();
+    function usePromoCode() {
+      const u = currentUser();
+      const code = (document.getElementById("promoRedeemInput").value || "").trim().toUpperCase();
+      if (!code) return;
+      if (u.usedPromos.includes(code)) return toast("Промокод уже использован");
+      const promos = JSON.parse(localStorage.getItem(PROMO_KEY) || "{}");
+      const p = promos[code];
+      if (!p) return toast("Промокод не найден");
+      if (p.left <= 0) return toast("Активации промокода закончились");
+
+      p.left -= 1;
+      promos[code] = p;
+      localStorage.setItem(PROMO_KEY, JSON.stringify(promos));
+
+      u.usedPromos.push(code);
+      u.coins += p.coins;
+      u.gems += p.gems;
+      saveAll();
+      toast(`Приз «${p.prize}»: +🪙 ${fmt(p.coins)}, +💎 ${p.gems}`);
+      render();
     }
 
-    // Просмотр чужого или своего портфеля
     function openPortfolio(login) {
       const p = db[login];
       if (!p) return;
-      const sortedPlayers = Object.values(db).sort((a, b) => b.coins - a.coins);
-      const fallbackAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1b2242"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#22d3ee" font-size="38" font-family="sans-serif">SH</text></svg>`);
-      const itemsHtml = p.equippedItems.length
-        ? p.equippedItems.map(id => `<span class="badge">${SHOP_ITEMS.find(x => x.id === id)?.name || id}</span>`).join(" ")
-        : `<span class="muted">Нет экипированных предметов</span>`;
-
-      document.getElementById("portfolioContent").innerHTML = `
-        <div class="card ${p.bg}" style="margin-bottom:10px;">
-          <div class="row" style="align-items:flex-start;">
-            <div style="display:flex; gap:12px; align-items:center;">
-              <div class="avatar-ring ${p.frame}">
-                <img src="${p.avatar || fallbackAvatar}" alt="ava" />
-              </div>
-              <div>
-                <div class="${getNickClass(p.login, sortedPlayers)}" style="font-size:18px;">${p.login}</div>
-                <div class="badge">${p.title}</div>
-                <div class="muted" style="margin-top:4px;">Уровень ${p.level} • 🪙 ${fmt(p.coins)} • 💎 ${fmt(p.gems)}</div>
-              </div>
+      const sorted = Object.values(db).sort((a, b) => b.coins - a.coins);
+      const fallbackAva = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1b2242"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#22d3ee" font-size="38" font-family="sans-serif">SH</text></svg>`);
+      document.getElementById("portfolioBody").innerHTML = `
+        <div class="visual-banner">${BG_ART_MAP[p.bgKey] || ART.bgAura}</div>
+        <div class="row">
+          <div style="display:flex; gap:12px; align-items:center;">
+            <div class="avatar-ring ${p.frameClass}"><img src="${p.avatar || fallbackAva}" alt="ava" /></div>
+            <div>
+              <div class="${getNickClass(p.login, sorted)}" style="font-size:18px;">${p.login}</div>
+              <div class="badge">${getRankByUser(p)}</div>
+              <div class="muted" style="margin-top:4px;">Уровень ${p.level}/${MAX_LEVEL} • 🪙 ${fmt(p.coins)} • 💎 ${fmt(p.gems)}</div>
             </div>
-            <button class="btn btn-sm btn-ghost" onclick="closeModal('portfolioModal')">✕</button>
           </div>
-        </div>
-        <div class="card" style="margin-bottom:0;">
-          <strong>Витрина предметов и реликвий</strong>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">${itemsHtml}</div>
+          <button class="btn btn-sm btn-ghost" onclick="closeModal('portfolioModal')">✕</button>
         </div>
       `;
       document.getElementById("portfolioModal").classList.add("open");
     }
 
-    function showRulesV10() {
-      document.getElementById("infoTitle").textContent = "Правила игры Shadow Hunter 10.0.0.0";
-      document.getElementById("infoBody").innerHTML = `
-        <p>1. Честная игра в костях, карточном турнире, квестах и чате — без скриптов и обхода механик.</p>
-        <p>2. Монеты и алмазы добываются в империи, играх, квестах и промокодах; легендарные предметы и аниме-фоны доступны в магазине.</p>
-        <p>3. Промокоды имеют ограничение по числу активаций, которое задаёт главный администратор.</p>
-        <p>4. Права администрирования закрепляются за аккаунтами создателей и не передаются посторонним.</p>
-      `;
-      document.getElementById("infoModal").classList.add("open");
-    }
-
-    function showPrivacyV10() {
-      document.getElementById("infoTitle").textContent = "Политика конфиденциальности";
-      document.getElementById("infoBody").innerHTML = `
-        <p>В <b>Shadow Hunter v10.0.0.0</b> сохраняются логин, пароль/сессия входа, внутриигровые валюты, прогресс квестов, выбранные фоны, рамки, портфель и сообщения чата.</p>
-        <p>Данные используются исключительно для работы игрового мира и не передаются третьим лицам.</p>
-      `;
-      document.getElementById("infoModal").classList.add("open");
+    function openDoc(kind) {
+      if (kind === "rules") {
+        document.getElementById("docTitle").textContent = "Правила игры Shadow Hunter";
+        document.getElementById("docContent").innerHTML = `
+          <p>1. Разработчик проекта — <b>Никита</b>. Связь в Telegram: <a href="https://t.me/hehkm_yf" target="_blank" style="color:#67e8f9;">@hehkm_yf</a>.</p>
+          <p>2. В игре доступно <b>16 рангов</b> и прокачка до <b>250 уровня</b> через победы над мобами и боссами, улучшение империи и достижения. Администратор вправе вручную выдавать или менять ранги и награды игрокам.</p>
+          <p>3. Алмазы являются редкой валютой и начисляются за особые победы, достижения или промокоды с ограниченным числом активаций.</p>
+          <p>4. Запрещены скрипты автоматизации, попытки обхода баланса и оскорбления других участников.</p>
+        `;
+      } else {
+        document.getElementById("docTitle").textContent = "Политика конфиденциальности";
+        document.getElementById("docContent").innerHTML = `
+          <p><b>1. Общие положения:</b> Настоящая Политика конфиденциальности описывает порядок обработки и хранения данных в мини-приложении и веб-игре <b>Shadow Hunter</b> (разработчик: <b>Никита</b>, контакт: <a href="https://t.me/hehkm_yf" target="_blank" style="color:#67e8f9;">@hehkm_yf</a>).</p>
+          <p><b>2. Какие данные сохраняются:</b> Игровой логин, пароль учётной записи (для защиты входа и смены в кабинете), загруженный аватар, выбранные фоны, рамки и реликвии, текущие валюты (монеты и алмазы), уровень, ранг, достижения и история активации промокодов.</p>
+          <p><b>3. Цели использования:</b> Данные используются исключительно для сохранения игрового прогресса, отображения профилей и портфелей игроков, формирования рейтингов и корректной работы механик игры.</p>
+          <p><b>4. Передача третьим лицам и безопасность:</b> Мы не продаём и не передаём пользовательские данные сторонним рекламным сетям. При подключении облачной базы синхронизация служит только для сохранности прогресса между устройствами.</p>
+          <p><b>5. Обращения пользователей:</b> По вопросам работы аккаунта, правил или конфиденциальности можно обратиться напрямую к разработчику в Telegram: <b>@hehkm_yf</b>.</p>
+        `;
+      }
+      document.getElementById("docModal").classList.add("open");
     }
 
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-    function closeModalBg(e, id) { if (e.target.id === id) closeModal(id); }
+    function closeBg(e, id) { if (e.target.id === id) closeModal(id); }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-    }
-
-    // Пассивный доход каждую секунду
     setInterval(() => {
-      if (!currentUser) return;
-      const inc = calcIncomePerSec(currentUser);
+      const u = currentUser();
+      const inc = getIncomePerSec(u);
       if (inc > 0) {
-        currentUser.coins += inc;
-        saveCurrent();
+        u.coins += inc;
+        saveAll();
         renderHud();
       }
     }, 1000);
 
-    runPreloader();
+    // Прелоадер
+    (function startLoader() {
+      const bar = document.getElementById("loaderBar");
+      const txt = document.getElementById("loaderText");
+      const seq = [
+        [30, "Загружаем 16 рангов и арену боссов..."],
+        [68, "Подключаем витрину картинок и реликвий..."],
+        [100, "Добро пожаловать, Никита!"]
+      ];
+      let i = 0;
+      const iv = setInterval(() => {
+        if (i < seq.length) {
+          bar.style.width = seq[i][0] + "%";
+          txt.textContent = seq[i][1];
+          i++;
+        } else {
+          clearInterval(iv);
+          setTimeout(() => {
+            document.getElementById("preloader").classList.add("hidden");
+            render();
+          }, 200);
+        }
+      }, 240);
+    })();
   </script>
 </body>
 </html>
