@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Shadow Hunter</title>
+  <title>Shadow Hunter v10.0.0.0</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #070812;
-      --card: #111427;
-      --card-2: #171b34;
-      --text: #f4f6ff;
-      --muted: #8f98c7;
-      --accent: #8b5cf6;
-      --accent-2: #22d3ee;
+      --bg: #060711;
+      --surface: #0e1224;
+      --surface-2: #151b35;
+      --surface-3: #1c2447;
+      --text: #f5f7ff;
+      --muted: #8f99c9;
+      --violet: #8b5cf6;
+      --cyan: #22d3ee;
+      --pink: #ec4899;
       --gold: #fbbf24;
-      --danger: #f43f5e;
-      --ok: #10b981;
-      --border: rgba(255, 255, 255, 0.08);
+      --diamond: #38bdf8;
+      --emerald: #10b981;
+      --crimson: #f43f5e;
+      --border: rgba(255, 255, 255, 0.09);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -25,761 +28,1180 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #191438 0%, var(--bg) 55%);
+      background: radial-gradient(circle at 50% 0%, #1d1542 0%, var(--bg) 58%);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 84px;
+      overflow-x: hidden;
     }
+
+    /* Живой прелоадер */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at center, #1b123d 0%, #05060e 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #preloader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .loader-art {
+      width: 148px;
+      height: 148px;
+      border-radius: 36px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(34, 211, 238, 0.35), transparent 55%),
+        radial-gradient(circle at 75% 75%, rgba(236, 72, 153, 0.35), transparent 60%),
+        linear-gradient(145deg, #131836, #090b18);
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      box-shadow: 0 0 42px rgba(139, 92, 246, 0.4), inset 0 0 24px rgba(34, 211, 238, 0.2);
+      display: grid;
+      place-items: center;
+      position: relative;
+      animation: floatArt 2.8s ease-in-out infinite;
+    }
+    .loader-art svg { width: 92px; height: 92px; filter: drop-shadow(0 0 12px rgba(167, 139, 250, 0.8)); }
+    @keyframes floatArt {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 280px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 18px;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--violet), var(--cyan), var(--pink), var(--gold));
+      background-size: 200% 100%;
+      animation: barShift 2s linear infinite;
+      transition: width 0.2s ease;
+    }
+    @keyframes barShift { to { background-position: 200% 0; } }
 
     /* Анимированные заголовки */
     .anim-title {
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      background: linear-gradient(90deg, #ffffff, #a78bfa, #22d3ee, #fbbf24, #ffffff);
-      background-size: 250% auto;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #ffffff, #c084fc, #22d3ee, #fbbf24, #f472b6, #ffffff);
+      background-size: 260% auto;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: gradientFlow 5s linear infinite;
-      text-shadow: 0 0 24px rgba(139, 92, 246, 0.25);
+      animation: gradientSlide 4.5s linear infinite;
+    }
+    @keyframes gradientSlide { to { background-position: 260% center; } }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen { animation: popIn 0.25s ease; padding: 12px 12px 92px; max-width: 560px; margin: 0 auto; }
+
+    /* Цветные ники легенд и топ-3 */
+    .nick-top1 {
+      background: linear-gradient(90deg, #fde047, #fb7185, #c084fc, #fde047);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientSlide 2.6s linear infinite;
+      font-weight: 900;
+    }
+    .nick-top2 {
+      background: linear-gradient(90deg, #67e8f9, #a5b4fc, #67e8f9);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientSlide 3.2s linear infinite;
+      font-weight: 800;
+    }
+    .nick-top3 {
+      background: linear-gradient(90deg, #fdba74, #f59e0b, #fef08a, #fdba74);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientSlide 3.6s linear infinite;
+      font-weight: 800;
+    }
+    .nick-legend {
+      background: linear-gradient(90deg, #38bdf8, #e879f9, #34d399, #38bdf8);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientSlide 3s linear infinite;
+      font-weight: 800;
     }
 
-    @keyframes gradientFlow {
-      0% { background-position: 0% center; }
-      100% { background-position: 250% center; }
+    /* Экран авторизации */
+    #authScreen {
+      min-height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
     }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    #authScreen.active { display: flex; }
+    .auth-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(14, 18, 36, 0.92);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      animation: popIn 0.3s ease;
     }
-
-    .screen { animation: fadeSlideUp 0.25s ease; padding: 14px; max-width: 540px; margin: 0 auto; }
 
     /* Верхняя панель */
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      backdrop-filter: blur(14px);
-      background: rgba(9, 11, 24, 0.85);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 14px;
-    }
-    .topbar-inner { max-width: 540px; margin: 0 auto; }
-    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .stats-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    #gameShell { display: none; }
+    #gameShell.active { display: block; }
 
-    .pill {
-      background: var(--card-2);
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 11, 24, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+    }
+    .topbar-inner { max-width: 560px; margin: 0 auto; }
+    .top-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .currency-line { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+    .chip {
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 6px 10px;
+      border-radius: 11px;
+      padding: 5px 9px;
       font-size: 12px;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-    }
-    .income-pill {
-      color: #34d399;
+      gap: 5px;
       font-weight: 700;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.16);
     }
-
-    .btn {
-      background: linear-gradient(135deg, var(--accent), #6366f1);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
-    .btn-ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
-    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
+    .chip-coins { color: var(--gold); }
+    .chip-gems { color: var(--diamond); }
+    .chip-inc { color: #34d399; }
+    .chip-event { color: #f472b6; border-color: rgba(244, 114, 182, 0.35); }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 14px;
       margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .badge-creator {
-      background: linear-gradient(90deg, #9333ea, #ec4899);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      letter-spacing: 0.6px;
+    /* Фоны профиля (аниме и ауры) */
+    .bg-anime_city {
+      background:
+        linear-gradient(135deg, rgba(10, 13, 28, 0.78), rgba(49, 16, 86, 0.78)),
+        radial-gradient(circle at 80% 20%, rgba(34, 211, 238, 0.35), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(236, 72, 153, 0.35), transparent 55%);
+    }
+    .bg-shadow_aura {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(139, 92, 246, 0.42), transparent 60%),
+        linear-gradient(160deg, #0b0d1e 0%, #190d2e 100%);
+    }
+    .bg-sakura_eclipse {
+      background:
+        radial-gradient(circle at 75% 25%, rgba(251, 113, 133, 0.35), transparent 50%),
+        radial-gradient(circle at 25% 75%, rgba(56, 189, 248, 0.28), transparent 55%),
+        linear-gradient(135deg, #120b24 0%, #090c1c 100%);
+    }
+    .bg-golden_monarch {
+      background:
+        radial-gradient(circle at 50% 15%, rgba(251, 191, 36, 0.36), transparent 55%),
+        linear-gradient(145deg, #1b1409 0%, #0a0c18 100%);
     }
 
     /* Аватар и рамки */
-    .avatar-wrap {
-      position: relative;
-      width: 84px;
-      height: 84px;
+    .avatar-ring {
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
+      padding: 4px;
       display: grid;
       place-items: center;
-      margin: 0 auto 10px;
+      position: relative;
+      flex-shrink: 0;
     }
-    .avatar-wrap img {
-      width: 74px;
-      height: 74px;
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
       object-fit: cover;
+      background: #1a203c;
+      position: relative;
       z-index: 2;
-      background: #1d2240;
     }
-    .frame-none::before { content: ""; position: inset; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); width: 100%; height: 100%; position: absolute; }
-    .frame-crystal::before {
-      content: ""; position: absolute; inset: 0; border-radius: 50%;
-      background: conic-gradient(#22d3ee, #818cf8, #22d3ee);
-      animation: spin 4s linear infinite;
+    .ring-default { background: rgba(255, 255, 255, 0.22); }
+    .ring-neon { background: linear-gradient(135deg, #f43f5e, #a855f7, #22d3ee); box-shadow: 0 0 16px rgba(168, 85, 247, 0.65); }
+    .ring-gold { background: linear-gradient(135deg, #fef08a, #f59e0b, #d97706); box-shadow: 0 0 16px rgba(251, 191, 36, 0.6); }
+    .ring-monarch {
+      background: conic-gradient(#8b5cf6, #22d3ee, #ec4899, #fbbf24, #8b5cf6);
+      box-shadow: 0 0 22px rgba(139, 92, 246, 0.85);
+      animation: spinRing 3s linear infinite;
     }
-    .frame-neon::before {
-      content: ""; position: absolute; inset: 0; border-radius: 50%;
-      background: conic-gradient(#f43f5e, #a855f7, #22d3ee, #f43f5e);
-      box-shadow: 0 0 18px rgba(168, 85, 247, 0.7);
-      animation: spin 2.8s linear infinite;
-    }
-    .frame-gold::before {
-      content: ""; position: absolute; inset: 0; border-radius: 50%;
-      background: conic-gradient(#fde047, #f59e0b, #fef08a, #d97706, #fde047);
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
-      animation: spin 5s linear infinite;
-    }
-    .frame-cyber::before {
-      content: ""; position: absolute; inset: 0; border-radius: 50%;
-      background: conic-gradient(#10b981, #22d3ee, #3b82f6, #10b981);
-      animation: spin 2s linear infinite;
-    }
-    /* Индивидуальные рамки */
-    .frame-shadow_monarch::before {
-      content: ""; position: absolute; inset: -2px; border-radius: 50%;
-      background: conic-gradient(#7c3aed, #06b6d4, #e879f9, #7c3aed);
-      box-shadow: 0 0 24px rgba(124, 58, 237, 0.9);
-      animation: spin 2.2s linear infinite;
-    }
-    .frame-absolute_legend::before {
-      content: ""; position: absolute; inset: -3px; border-radius: 50%;
-      background: conic-gradient(#fbbf24, #ef4444, #a855f7, #22d3ee, #fbbf24);
-      box-shadow: 0 0 26px rgba(251, 191, 36, 0.85);
-      animation: spin 1.6s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .ring-monarch img { animation: counterSpin 3s linear infinite; }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    @keyframes counterSpin { to { transform: rotate(-360deg); } }
 
-    .frames-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .frame-option {
-      background: var(--card-2);
-      border: 1px solid var(--border);
+    .btn {
+      background: linear-gradient(135deg, var(--violet), #6366f1);
+      color: #fff;
+      border: none;
       border-radius: 12px;
-      padding: 10px;
-      text-align: left;
-      color: var(--text);
+      padding: 9px 13px;
+      font-weight: 700;
+      font-size: 13px;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-ghost { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #111; }
+    .btn-gem { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+    .pill-tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 7px 11px;
       font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
     }
-    .frame-option.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.2); }
-    .frame-option.locked { opacity: 0.55; }
-
-    .leader-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+    .pill-tab.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(34, 211, 238, 0.2));
+      color: #fff;
+      border-color: rgba(167, 139, 250, 0.65);
     }
-    .leader-item.top-1 { border-color: rgba(236, 72, 153, 0.65); box-shadow: 0 0 18px rgba(236, 72, 153, 0.16); }
 
-    /* Нижняя навигация */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
-      background: rgba(11, 14, 29, 0.94);
-      backdrop-filter: blur(14px);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(9, 12, 26, 0.95);
+      backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 5px 2px;
     }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 6px 2px; cursor: pointer; font-weight: 600;
+    .bnav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 2px;
+      cursor: pointer;
     }
-    .nav-btn.active { color: #fff; }
-    .nav-btn span.ico { font-size: 17px; }
+    .bnav-btn.active { color: #fff; }
+    .bnav-btn .ic { font-size: 17px; }
 
-    /* Модалки */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 50;
-      background: rgba(3, 5, 14, 0.78);
-      backdrop-filter: blur(6px);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+    /* Кубики и карты */
+    .dice-row { display: flex; gap: 12px; justify-content: center; margin: 14px 0; }
+    .die {
+      width: 66px;
+      height: 66px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #1e254a, #101429);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--gold);
+      transition: transform 0.25s ease;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
-      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
-      padding: 16px; animation: fadeSlideUp 0.2s ease;
+    .die.rolling { transform: rotate(25deg) scale(1.1); }
+
+    .cards-arena { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .duel-card {
+      background: var(--surface-2);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .chat-box {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .chat-msg {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 10px;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 5, 14, 0.82);
+      backdrop-filter: blur(7px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 22px;
+      padding: 16px;
+      animation: popIn 0.2s ease;
     }
 
     input, select {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px;
-      padding: 9px 11px; font-size: 13px; margin-top: 6px; margin-bottom: 10px;
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      margin-top: 5px;
+      margin-bottom: 10px;
     }
+
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .muted { color: var(--muted); font-size: 12px; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .mt-2 { margin-top: 8px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(139, 92, 246, 0.28);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.4);
+    }
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #171d3a;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="top-row">
-        <div>
-          <div class="anim-title" style="font-size: 18px;">SHADOW HUNTER</div>
-          <div class="muted" id="authStatus">Авто-вход выполнен</div>
-        </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn btn-sm" onclick="openModal('adminModal')">✦ Админка</button>
-          <button class="btn btn-sm btn-ghost" onclick="claimTap()">+ Тап</button>
-        </div>
-      </div>
-      <div class="stats-row">
-        <div class="pill">
-          <span>КАПИТАЛ:</span>
-          <strong id="capitalDisplay" style="color:#fbbf24;">0</strong>
-        </div>
-        <div class="pill income-pill" id="incomeDisplay">+0 / сек</div>
-        <div class="pill" id="boostBadge" style="display:none; color:#22d3ee;">⚡ Буст x2</div>
-      </div>
+  <!-- Экран загрузки v10.0.0.0 -->
+  <div id="preloader">
+    <div class="loader-art">
+      <svg viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="38" stroke="url(#g1)" stroke-width="3" stroke-dasharray="10 6" />
+        <path d="M50 18L76 52L50 82L24 52L50 18Z" fill="url(#g2)" fill-opacity="0.28" stroke="#e9d5ff" stroke-width="2.5" />
+        <circle cx="50" cy="50" r="9" fill="#22d3ee" />
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="100" y2="100">
+            <stop offset="0%" stop-color="#8b5cf6" />
+            <stop offset="100%" stop-color="#22d3ee" />
+          </linearGradient>
+          <linearGradient id="g2" x1="20" y1="15" x2="80" y2="85">
+            <stop offset="0%" stop-color="#ec4899" />
+            <stop offset="100%" stop-color="#fbbf24" />
+          </linearGradient>
+        </defs>
+      </svg>
     </div>
-  </header>
+    <div class="anim-title" style="font-size: 24px; margin-top: 16px;">SHADOW HUNTER 10.0.0.0</div>
+    <div class="muted" id="loaderText" style="margin-top: 6px;">Пробуждаем тени и синхронизируем мир...</div>
+    <div class="progress-track"><div class="progress-fill" id="loaderBar"></div></div>
+  </div>
 
-  <main id="appContainer"></main>
+  <!-- Экран входа (Логин и Пароль) -->
+  <div id="authScreen">
+    <div class="auth-box">
+      <div class="anim-title" style="font-size: 22px; text-align: center;">ВХОД В SHADOW HUNTER</div>
+      <p class="muted" style="text-align: center; margin-top: 6px;">
+        Введите логин и пароль для доступа к профилю, портфелю и прогрессу.
+      </p>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="empire" onclick="switchTab('empire', this)">
-      <span class="ico">🏙️</span><span>Империя</span>
-    </button>
-    <button class="nav-btn" data-tab="tournament" onclick="switchTab('tournament', this)">
-      <span class="ico">⚔️</span><span>Турнир</span>
-    </button>
-    <button class="nav-btn" data-tab="top" onclick="switchTab('top', this)">
-      <span class="ico">🏆</span><span>Топ</span>
-    </button>
-    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">
-      <span class="ico">👤</span><span>Профиль</span>
-    </button>
-  </nav>
+      <label class="muted">Логин</label>
+      <input id="loginInput" type="text" placeholder="Ваш логин (например, L'm или admin)" />
 
-  <!-- Модалка Админки -->
-  <div class="modal-backdrop" id="adminModal" onclick="closeOnBackdrop(event, 'adminModal')">
-    <div class="modal">
-      <div class="row-between">
-        <h3 class="anim-title" style="margin:0;">Панель Создателя</h3>
-        <button class="btn btn-sm btn-ghost" onclick="closeModal('adminModal')">✕</button>
-      </div>
-      <p class="muted">Управление балансом, индивидуальными рамками, бустами и турниром.</p>
+      <label class="muted">Пароль</label>
+      <input id="passInput" type="password" placeholder="Введите пароль" />
 
-      <label class="muted">ID игрока (по умолчанию — текущий аккаунт)</label>
-      <input id="adminTargetId" type="text" placeholder="Например: creator_lm или 123456789" />
-
-      <label class="muted">Сумма монет (для выдачи / списания)</label>
-      <input id="adminAmount" type="number" value="1000000" />
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-sm" style="flex:1;" onclick="adminChangeBalance(1)">+ Выдать монеты</button>
-        <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="adminChangeBalance(-1)">− Списать</button>
+      <div class="row" style="margin-bottom: 12px;">
+        <label class="muted" style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+          <input id="rememberMe" type="checkbox" checked style="width:auto; margin:0;" />
+          Запомнить вход на этом устройстве
+        </label>
       </div>
 
-      <label class="muted mt-2">Выдать индивидуальную рамку игроку</label>
-      <select id="adminCustomFrame">
-        <option value="shadow_monarch">Монарх Теней (Индивидуальная)</option>
-        <option value="absolute_legend">Абсолют (Индивидуальная)</option>
-      </select>
-      <button class="btn btn-sm btn-gold" style="width:100%;" onclick="adminGrantCustomFrame()">Выдать рамку по ID</button>
-
-      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
-
-      <div class="row-between">
-        <div>
-          <strong>Глобальный буст дохода x2</strong>
-          <div class="muted">Действует на весь доход в игре</div>
-        </div>
-        <button class="btn btn-sm" onclick="adminToggleGlobalBoost()">Переключить x2</button>
-      </div>
-
-      <div class="row-between mt-2">
-        <div>
-          <strong>Завершить турнир и выдать призы</strong>
-          <div class="muted">Начислит награду лидеру турнира</div>
-        </div>
-        <button class="btn btn-sm btn-gold" onclick="adminFinishTournament()">Завершить</button>
+      <button class="btn" style="width:100%;" onclick="handleLoginOrRegister()">Войти / Создать профиль</button>
+      <div class="muted" style="margin-top:10px; text-align:center;">
+        Главный админ: логин <b>admin</b>, пароль <b>shadow10</b>. Обычные аккаунты не имеют доступа к админке.
       </div>
     </div>
   </div>
 
-  <!-- Модалка Правил и Политики -->
-  <div class="modal-backdrop" id="infoModal" onclick="closeOnBackdrop(event, 'infoModal')">
-    <div class="modal">
-      <div class="row-between">
-        <h3 class="anim-title" id="infoModalTitle" style="margin:0;">Информация</h3>
+  <div class="toast" id="toastBox"></div>
+
+  <!-- Основной интерфейс игры -->
+  <div id="gameShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="top-line">
+          <div>
+            <span class="anim-title" style="font-size:16px;">SHADOW HUNTER v10</span>
+            <span class="badge" id="roleTag">PLAYER</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-gold" id="adminBtn" style="display:none;" onclick="openAdminModal()">⚡ Админка</button>
+            <button class="btn btn-sm btn-ghost" onclick="logoutToAuth()">Выход</button>
+          </div>
+        </div>
+        <div class="currency-line">
+          <div class="chip chip-coins">🪙 <span id="hudCoins">0</span></div>
+          <div class="chip chip-gems">💎 <span id="hudGems">0</span></div>
+          <div class="chip chip-inc">+<span id="hudIncome">0</span>/сек</div>
+          <div class="chip chip-event" id="hudEvent">🌑 Ивент</div>
+        </div>
+      </div>
+    </header>
+
+    <main id="mainView"></main>
+
+    <nav class="bottom-nav">
+      <button class="bnav-btn active" data-nav="empire" onclick="setNav('empire', this)">
+        <span class="ic">🏙️</span><span>Империя</span>
+      </button>
+      <button class="bnav-btn" data-nav="shop" onclick="setNav('shop', this)">
+        <span class="ic">🛍️</span><span>Магазин</span>
+      </button>
+      <button class="bnav-btn" data-nav="games" onclick="setNav('games', this)">
+        <span class="ic">🎲</span><span>Игры</span>
+      </button>
+      <button class="bnav-btn" data-nav="quests" onclick="setNav('quests', this)">
+        <span class="ic">📜</span><span>Квесты</span>
+      </button>
+      <button class="bnav-btn" data-nav="profile" onclick="setNav('profile', this)">
+        <span class="ic">👤</span><span>Профиль</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Модалка чужого / своего портфеля -->
+  <div class="modal-bg" id="portfolioModal" onclick="closeModalBg(event, 'portfolioModal')">
+    <div class="modal-card" id="portfolioContent"></div>
+  </div>
+
+  <!-- Модалка Админки (только для CREATOR / ADMIN) -->
+  <div class="modal-bg" id="adminModal" onclick="closeModalBg(event, 'adminModal')">
+    <div class="modal-card">
+      <div class="row">
+        <h3 class="anim-title" style="margin:0;">Админ-центр v10</h3>
+        <button class="btn btn-sm btn-ghost" onclick="closeModal('adminModal')">✕</button>
+      </div>
+      <p class="muted">Выдача валют, титулов, рамок, смена ивента и создание промокодов с лимитом активаций.</p>
+
+      <label class="muted">Логин игрока</label>
+      <input id="admUser" type="text" placeholder="Например: L'm или ник игрока" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="muted">Выдать монет</label>
+          <input id="admCoins" type="number" value="50000" />
+        </div>
+        <div>
+          <label class="muted">Выдать алмазов</label>
+          <input id="admGems" type="number" value="25" />
+        </div>
+      </div>
+
+      <label class="muted">Выдать титул / легендарный статус</label>
+      <input id="admTitle" type="text" placeholder="Например: Повелитель Бездны" />
+      <button class="btn btn-sm btn-gold" style="width:100%;" onclick="admGiveResources()">Применить к игроку</button>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+
+      <strong class="anim-title" style="font-size:15px;">Конструктор промокодов</strong>
+      <label class="muted">Код промокода</label>
+      <input id="promoCodeInput" type="text" placeholder="Например: ECLIPSE100" />
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="muted">Кол-во активаций</label>
+          <input id="promoMaxUses" type="number" value="10" />
+        </div>
+        <div>
+          <label class="muted">Название приза</label>
+          <input id="promoPrizeTitle" type="text" value="Дар Теневого Магистра" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="muted">Монеты в промо</label>
+          <input id="promoCoins" type="number" value="100000" />
+        </div>
+        <div>
+          <label class="muted">Алмазы в промо</label>
+          <input id="promoGems" type="number" value="50" />
+        </div>
+      </div>
+      <button class="btn btn-sm btn-gem" style="width:100%;" onclick="admCreatePromo()">Создать промокод</button>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+      <div class="row">
+        <div>
+          <strong>Сменить активный модификатор мира</strong>
+          <div class="muted" id="admCurrentEventLabel"></div>
+        </div>
+        <button class="btn btn-sm" onclick="admCycleEvent()">Следующий ивент</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Универсальное инфо-окно -->
+  <div class="modal-bg" id="infoModal" onclick="closeModalBg(event, 'infoModal')">
+    <div class="modal-card">
+      <div class="row">
+        <h3 class="anim-title" id="infoTitle" style="margin:0;"></h3>
         <button class="btn btn-sm btn-ghost" onclick="closeModal('infoModal')">✕</button>
       </div>
-      <div id="infoModalBody" style="margin-top:12px; line-height:1.5; font-size:13px; color:#dce2ff;"></div>
+      <div id="infoBody" style="margin-top:10px; font-size:13px; line-height:1.5;"></div>
     </div>
   </div>
 
   <script>
-    const SAVE_VERSION = 2;
-    const STORAGE_KEY = "shadow_hunter_save_v2";
-    const LEADERBOARD_KEY = "shadow_hunter_lb_v2";
+    const DB_KEY = "shadow_hunter_v10_users_db";
+    const SESSION_KEY = "shadow_hunter_v10_session";
+    const PROMOS_KEY = "shadow_hunter_v10_promos";
+    const CHAT_KEY = "shadow_hunter_v10_chat";
 
-    const FRAMES = [
-      { id: "none", name: "Базовая", custom: false },
-      { id: "crystal", name: "💎 Кристалл", custom: false },
-      { id: "neon", name: "🔥 Неон", custom: false },
-      { id: "gold", name: "👑 Золото", custom: false },
-      { id: "cyber", name: "⚡ Кибер", custom: false },
-      { id: "shadow_monarch", name: "🌑 Монарх Теней", custom: true },
-      { id: "absolute_legend", name: "✦ Абсолют", custom: true }
+    const EVENTS = [
+      { id: "eclipse", name: "🌑 Затмение Теней (x1.5 доход)", incomeMult: 1.5, gemBonus: 1 },
+      { id: "gold_rush", name: "✨ Золотой Шторм (x2 доход)", incomeMult: 2.0, gemBonus: 0 },
+      { id: "crystal_rain", name: "💎 Кристальный Дождь (+алмазы в играх)", incomeMult: 1.25, gemBonus: 3 }
     ];
 
     const BUSINESSES = [
-      { id: "b1", name: "Теневой ларёк", baseCost: 250, baseIncome: 15, mult: 1.18 },
-      { id: "b2", name: "Подпольный дата-центр", baseCost: 2500, baseIncome: 140, mult: 1.2 },
-      { id: "b3", name: "Неоновая корпорация", baseCost: 35000, baseIncome: 1650, mult: 1.22 },
-      { id: "b4", name: "Синдикат теней", baseCost: 450000, baseIncome: 19000, mult: 1.24 }
+      { id: "b1", name: "Теневой Киоск", costCoins: 300, income: 25, mult: 1.18 },
+      { id: "b2", name: "Кибер-Серверная", costCoins: 3500, income: 220, mult: 1.2 },
+      { id: "b3", name: "Аниме-Студия «Астрал»", costCoins: 42000, income: 2400, mult: 1.22 },
+      { id: "b4", name: "Цитадель Монарха", costCoins: 500000, income: 28000, mult: 1.25 }
     ];
 
-    function getDefaultState(tgUser) {
-      const id = tgUser?.id ? String(tgUser.id) : "creator_lm";
-      const name = tgUser?.username || tgUser?.first_name || "L'm";
-      return {
-        version: SAVE_VERSION,
-        userId: id,
-        name,
-        role: "CREATOR",
-        capital: 5000,
-        tapPower: 50,
-        xp: 900,
-        level: 3,
-        avatar: "",
-        frame: "gold",
-        unlockedFrames: ["none", "crystal", "neon", "gold", "cyber"],
-        businesses: { b1: 1, b2: 0, b3: 0, b4: 0 },
-        tournamentEarned: 0,
-        globalBoostX2: false,
-        lastOnline: Date.now(),
-        promoUsed: []
-      };
-    }
+    // Товары: за монеты ("бедным и всем своё") и за алмазы ("богатым и везучим — легендарное")
+    const SHOP_ITEMS = [
+      { id: "bg_anime_city", cat: "bg", name: "Аниме: Неоновый Токио", priceType: "gems", price: 35, cls: "bg-anime_city", desc: "Аниме-фон профиля с неоновым светом" },
+      { id: "bg_shadow_aura", cat: "bg", name: "Аура: Бездна Теней", priceType: "coins", price: 15000, cls: "bg-shadow_aura", desc: "Глубокая теневая аура для профиля и портфеля" },
+      { id: "bg_sakura_eclipse", cat: "bg", name: "Аниме: Затмение Сакуры", priceType: "gems", price: 55, cls: "bg-sakura_eclipse", desc: "Редкий аниме-фон с розово-бирюзовым сиянием" },
+      { id: "bg_golden_monarch", cat: "bg", name: "Аура: Сияние Монарха", priceType: "gems", price: 80, cls: "bg-golden_monarch", desc: "Легендарный золотой фон для витрины" },
 
-    function migrateState(raw, tgUser) {
-      const base = getDefaultState(tgUser);
-      if (!raw || typeof raw !== "object") return base;
-      const merged = {
-        ...base,
-        ...raw,
-        businesses: { ...base.businesses, ...(raw.businesses || {}) },
-        unlockedFrames: Array.from(new Set([...base.unlockedFrames, ...(raw.unlockedFrames || [])])),
-        version: SAVE_VERSION
-      };
-      return merged;
-    }
+      { id: "frame_neon", cat: "frame", name: "Рамка: Неоновый Поток", priceType: "coins", price: 8000, cls: "ring-neon", desc: "Яркая неоновая рамка аватара" },
+      { id: "frame_gold", cat: "frame", name: "Рамка: Королевское Золото", priceType: "coins", price: 25000, cls: "ring-gold", desc: "Золотое обрамление аватара" },
+      { id: "frame_monarch", cat: "frame", name: "Рамка: Вращающийся Монарх", priceType: "gems", price: 60, cls: "ring-monarch", desc: "Динамическая легендарная рамка" },
 
-    function initAuthAndLoad() {
-      const tg = window.Telegram?.WebApp;
-      if (tg) {
-        tg.ready();
-        tg.expand();
-      }
-      const tgUser = tg?.initDataUnsafe?.user || null;
-      document.getElementById("authStatus").textContent = tgUser
-        ? `TG ID: ${tgUser.id} • Авто-вход`
-        : "Локальный авто-вход (L'm)";
+      // Взаимосвязанные предметы инвентаря
+      { id: "item_blade", cat: "item", name: "⚔️ Клинок Тени", priceType: "coins", price: 12000, desc: "+25% к доходу предприятий (усиливается Реликвией)" },
+      { id: "item_relic", cat: "item", name: "🔮 Реликвия Резонанса", priceType: "gems", price: 40, desc: "Даёт синергию +20% к Клинкам и +15% к шансу в костях/картах" },
+      { id: "item_crown", cat: "item", name: "👑 Печать Легенды", priceType: "gems", price: 90, desc: "Открывает легендарный цвет ника и +30% ко всем наградам" }
+    ];
 
-      let parsed = null;
-      try {
-        parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-      } catch (e) {}
+    const QUESTS_3H = [
+      { id: "q3_tap", title: "Сделать 15 тапов по ядру империи", target: 15, rewardCoins: 4500, rewardGems: 2 },
+      { id: "q3_dice", title: "Сыграть 2 раза в Кости", target: 2, rewardCoins: 7000, rewardGems: 4 }
+    ];
 
-      let state = migrateState(parsed, tgUser);
+    const QUESTS_24H = [
+      { id: "q24_cards", title: "Провести 3 карточных поединка", target: 3, rewardCoins: 35000, rewardGems: 12 },
+      { id: "q24_chat", title: "Написать 2 сообщения в общий чат", target: 2, rewardCoins: 20000, rewardGems: 8 }
+    ];
 
-      // Начисление офлайн-дохода (до 12 часов)
-      const now = Date.now();
-      const elapsedSec = Math.min(Math.max(0, Math.floor((now - (state.lastOnline || now)) / 1000)), 43200);
-      const incomePerSec = calcIncomePerSec(state);
-      if (elapsedSec > 5 && incomePerSec > 0) {
-        const offlineGain = Math.floor(elapsedSec * incomePerSec * 0.65);
-        state.capital += offlineGain;
-        state.tournamentEarned += offlineGain;
-        setTimeout(() => {
-          openInfoModal(
-            "Офлайн-доход",
-            `<p>Пока вас не было (<b>${formatDuration(elapsedSec)}</b>), империя принесла:</p>
-             <p style="font-size:18px; color:#34d399; font-weight:800;">+${formatNumber(offlineGain)} монет</p>
-             <p class="muted">Прогресс автоматически сохранён при обновлении.</p>`
-          );
-        }, 250);
-      }
-      state.lastOnline = now;
-      return state;
-    }
-
-    let state = initAuthAndLoad();
-    let currentTab = "empire";
-    let tournamentEndsAt = Date.now() + 3 * 24 * 3600 * 1000;
-
-    function calcIncomePerSec(st = state) {
-      let sum = 0;
-      for (const b of BUSINESSES) {
-        const count = st.businesses[b.id] || 0;
-        sum += count * b.baseIncome;
-      }
-      const levelMult = 1 + (st.level - 1) * 0.1;
-      const boostMult = st.globalBoostX2 ? 2 : 1;
-      return sum * levelMult * boostMult;
-    }
-
-    function getBusinessCost(b, count) {
-      return Math.floor(b.baseCost * Math.pow(b.mult, count));
-    }
-
-    function addXp(amount) {
-      state.xp += amount;
-      const needed = state.level * 500;
-      while (state.xp >= needed) {
-        state.xp -= needed;
-        state.level += 1;
-      }
-    }
-
-    function saveState() {
-      state.lastOnline = Date.now();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      syncLeaderboard();
-      // Здесь можно подключить облачную БД (Firebase / Supabase)
-      cloudSync(state);
-    }
-
-    async function cloudSync(_payload) {
-      // Заглушка под облачное хранилище
-      return true;
-    }
-
-    function syncLeaderboard() {
-      const demoOthers = [
-        { userId: "u_nikita", name: "Nikita", role: "PLAYER", capital: 113540000, tournamentEarned: 4200000, level: 2, frame: "neon", avatar: "" },
-        { userId: "u_nik", name: "Nik", role: "PLAYER", capital: 250, tournamentEarned: 250, level: 1, frame: "cyber", avatar: "" }
-      ];
-      const list = [
-        {
-          userId: state.userId,
-          name: state.name,
-          role: state.role,
-          capital: state.capital,
-          tournamentEarned: state.tournamentEarned,
-          level: state.level,
-          frame: state.frame,
-          avatar: state.avatar
-        },
-        ...demoOthers
-      ].sort((a, b) => b.capital - a.capital);
-      localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list));
-    }
-
-    function claimTap() {
-      const gain = state.tapPower * (1 + (state.level - 1) * 0.15) * (state.globalBoostX2 ? 2 : 1);
-      state.capital += gain;
-      state.tournamentEarned += gain;
-      addXp(15);
-      saveState();
-      render();
-    }
-
-    function buyBusiness(id) {
-      const b = BUSINESSES.find(x => x.id === id);
-      const count = state.businesses[id] || 0;
-      const cost = getBusinessCost(b, count);
-      if (state.capital < cost) return alert("Недостаточно монет");
-      state.capital -= cost;
-      state.businesses[id] = count + 1;
-      addXp(80);
-      saveState();
-      render();
-    }
-
-    function selectFrame(frameId) {
-      if (!state.unlockedFrames.includes(frameId)) {
-        return alert("Эта индивидуальная рамка выдаётся через Админку или за турниры.");
-      }
-      state.frame = frameId;
-      saveState();
-      render();
-    }
-
-    function handleAvatarUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          const size = 200;
-          canvas.width = size;
-          canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, size, size);
-          state.avatar = canvas.toDataURL("image/jpeg", 0.8);
-          saveState();
-          render();
+    function loadDB() {
+      let db = JSON.parse(localStorage.getItem(DB_KEY) || "null");
+      if (!db) {
+        db = {
+          "admin": createAccount("admin", "shadow10", "CREATOR", "Верховный Творец"),
+          "L'm": createAccount("L'm", "1234", "PLAYER", "Охотник Теней"),
+          "Aether": createAccount("Aether", "1234", "PLAYER", "Страж Портала"),
+          "Kira": createAccount("Kira", "1234", "PLAYER", "Мастер Карт")
         };
-        img.src = reader.result;
+        db["admin"].coins = 500000;
+        db["admin"].gems = 250;
+        db["admin"].bg = "bg-golden_monarch";
+        db["admin"].frame = "ring-monarch";
+        db["admin"].owned = ["bg-golden_monarch", "ring-monarch", "item_blade", "item_relic", "item_crown"];
+
+        db["L'm"].coins = 280000;
+        db["L'm"].gems = 95;
+        db["L'm"].bg = "bg-anime_city";
+        db["L'm"].frame = "ring-neon";
+        db["L'm"].owned = ["bg-anime_city", "ring-neon", "item_blade", "item_relic"];
+
+        db["Aether"].coins = 140000;
+        db["Aether"].gems = 45;
+        db["Kira"].coins = 65000;
+        db["Kira"].gems = 20;
+        saveDB(db);
+      }
+      return db;
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function createAccount(login, password, role = "PLAYER", title = "Новичок Теней") {
+      const now = Date.now();
+      return {
+        login,
+        password,
+        role: role === "CREATOR" ? "CREATOR" : "PLAYER",
+        title,
+        coins: 2500,
+        gems: 10,
+        level: 1,
+        xp: 0,
+        avatar: "",
+        bg: "bg-shadow_aura",
+        frame: "ring-default",
+        owned: ["bg-shadow_aura", "ring-default"],
+        equippedItems: [],
+        businesses: { b1: 1, b2: 0, b3: 0, b4: 0 },
+        q3Progress: {},
+        q3Claimed: [],
+        q3ResetAt: now + 3 * 3600 * 1000,
+        q24Progress: {},
+        q24Claimed: [],
+        q24ResetAt: now + 24 * 3600 * 1000,
+        usedPromos: [],
+        achievements: ["Первый шаг в тенях"],
+        lastSeen: now
       };
-      reader.readAsDataURL(file);
     }
 
-    function applyPromo() {
-      const input = document.getElementById("promoInput");
-      const code = (input?.value || "").trim().toUpperCase();
-      if (!code) return;
-      if (state.promoUsed.includes(code)) return alert("Промокод уже активирован");
-      if (code === "SHADOW2026") {
-        state.capital += 250000;
-        state.tournamentEarned += 250000;
-        state.promoUsed.push(code);
-        saveState();
-        alert("Начислено +250 K монет!");
-        render();
+    let db = loadDB();
+    let currentUser = null;
+    let activeNav = "empire";
+    let shopTab = "all";
+    let gamesTab = "dice";
+    let eventIndex = 0;
+    let duelResultText = "Выберите тактику и начните карточный поединок!";
+    let playerCard = { name: "Клинок Бездны", atk: 65, def: 45 };
+    let enemyCard = { name: "Страж Сумерек", atk: 58, def: 42 };
+
+    function getCurrentEvent() {
+      return EVENTS[eventIndex % EVENTS.length];
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { box.style.display = "none"; }, 2400);
+    }
+
+    // Запуск прелоадера
+    function runPreloader() {
+      const bar = document.getElementById("loaderBar");
+      const txt = document.getElementById("loaderText");
+      const steps = [
+        [25, "Загружаем тени и неоновые эффекты..."],
+        [58, "Проверяем профили и списки легенд..."],
+        [86, "Синхронизируем ивенты, квесты и промокоды..."],
+        [100, "Готово!"]
+      ];
+      let idx = 0;
+      const timer = setInterval(() => {
+        if (idx < steps.length) {
+          bar.style.width = steps[idx][0] + "%";
+          txt.textContent = steps[idx][1];
+          idx++;
+        } else {
+          clearInterval(timer);
+          setTimeout(() => {
+            document.getElementById("preloader").classList.add("hidden");
+            checkSavedSession();
+          }, 220);
+        }
+      }, 280);
+    }
+
+    function checkSavedSession() {
+      const savedLogin = localStorage.getItem(SESSION_KEY);
+      if (savedLogin && db[savedLogin]) {
+        loginWithAccount(db[savedLogin]);
       } else {
-        alert("Неверный промокод (попробуй SHADOW2026)");
+        document.getElementById("authScreen").classList.add("active");
       }
     }
 
-    // Админ-действия
-    function adminChangeBalance(sign) {
-      const target = (document.getElementById("adminTargetId").value || state.userId).trim();
-      const amt = Math.max(0, Number(document.getElementById("adminAmount").value || 0)) * sign;
-      if (target === state.userId) {
-        state.capital = Math.max(0, state.capital + amt);
-        if (amt > 0) state.tournamentEarned += amt;
-        saveState();
-        render();
-        alert(`Баланс обновлён (${amt >= 0 ? "+" : ""}${formatNumber(amt)})`);
+    function handleLoginOrRegister() {
+      const login = (document.getElementById("loginInput").value || "").trim();
+      const pass = (document.getElementById("passInput").value || "").trim();
+      const remember = document.getElementById("rememberMe").checked;
+
+      if (!login || pass.length < 4) {
+        return showToast("Введите логин и пароль (минимум 4 символа)");
+      }
+
+      if (db[login]) {
+        if (db[login].password !== pass) {
+          return showToast("Неверный пароль для этого аккаунта");
+        }
+        if (remember) localStorage.setItem(SESSION_KEY, login);
+        loginWithAccount(db[login]);
       } else {
-        alert(`Команда применена к игроку ${target} (в облачной БД обновится автоматически)`);
+        // Новый аккаунт всегда создаётся как PLAYER (без прав админа)
+        const acc = createAccount(login, pass, "PLAYER", "Охотник Новичок");
+        db[login] = acc;
+        saveDB(db);
+        if (remember) localStorage.setItem(SESSION_KEY, login);
+        loginWithAccount(acc);
+        showToast(`Создан профиль ${login}`);
       }
     }
 
-    function adminGrantCustomFrame() {
-      const target = (document.getElementById("adminTargetId").value || state.userId).trim();
-      const frameId = document.getElementById("adminCustomFrame").value;
-      if (target === state.userId) {
-        if (!state.unlockedFrames.includes(frameId)) state.unlockedFrames.push(frameId);
-        state.frame = frameId;
-        saveState();
-        render();
-        alert("Индивидуальная рамка выдана и активирована!");
-      } else {
-        alert(`Рамка ${frameId} выдана игроку ${target}`);
+    function loginWithAccount(acc) {
+      currentUser = acc;
+      refreshQuestTimers(currentUser);
+      document.getElementById("authScreen").classList.remove("active");
+      document.getElementById("gameShell").classList.add("active");
+
+      const isAdmin = currentUser.role === "CREATOR";
+      document.getElementById("roleTag").textContent = isAdmin ? "CREATOR" : "PLAYER";
+      document.getElementById("adminBtn").style.display = isAdmin ? "inline-flex" : "none";
+
+      // Офлайн-награда при возвращении
+      const now = Date.now();
+      const sec = Math.min(Math.max(0, Math.floor((now - (currentUser.lastSeen || now)) / 1000)), 28800);
+      const inc = calcIncomePerSec(currentUser);
+      if (sec > 8 && inc > 0) {
+        const gain = Math.floor(sec * inc * 0.5);
+        currentUser.coins += gain;
+        showToast(`Офлайн-доход: +${fmt(gain)} монет`);
+      }
+      currentUser.lastSeen = now;
+      saveCurrent();
+      renderAll();
+    }
+
+    function logoutToAuth() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById("gameShell").classList.remove("active");
+      document.getElementById("authScreen").classList.add("active");
+    }
+
+    function saveCurrent() {
+      if (!currentUser) return;
+      currentUser.lastSeen = Date.now();
+      db[currentUser.login] = currentUser;
+      saveDB(db);
+    }
+
+    function refreshQuestTimers(u) {
+      const now = Date.now();
+      if (now >= u.q3ResetAt) {
+        u.q3Progress = {};
+        u.q3Claimed = [];
+        u.q3ResetAt = now + 3 * 3600 * 1000;
+      }
+      if (now >= u.q24ResetAt) {
+        u.q24Progress = {};
+        u.q24Claimed = [];
+        u.q24ResetAt = now + 24 * 3600 * 1000;
       }
     }
 
-    function adminToggleGlobalBoost() {
-      state.globalBoostX2 = !state.globalBoostX2;
-      saveState();
-      render();
+    function trackProgress(bucket, questId, step = 1) {
+      if (!currentUser) return;
+      refreshQuestTimers(currentUser);
+      const map = bucket === "3h" ? currentUser.q3Progress : currentUser.q24Progress;
+      map[questId] = (map[questId] || 0) + step;
+      saveCurrent();
     }
 
-    function adminFinishTournament() {
-      const bonus = 1000000;
-      state.capital += bonus;
-      if (!state.unlockedFrames.includes("shadow_monarch")) state.unlockedFrames.push("shadow_monarch");
-      saveState();
-      alert("Турнир завершён! Выдан приз +1 M и рамка «Монарх Теней».");
-      render();
+    function calcIncomePerSec(u = currentUser) {
+      if (!u) return 0;
+      let base = 0;
+      for (const b of BUSINESSES) {
+        base += (u.businesses[b.id] || 0) * b.income;
+      }
+      const hasBlade = u.equippedItems.includes("item_blade");
+      const hasRelic = u.equippedItems.includes("item_relic");
+      const hasCrown = u.equippedItems.includes("item_crown");
+
+      // Синергия предметов инвентаря
+      let synergy = 1;
+      if (hasBlade) synergy += 0.25;
+      if (hasBlade && hasRelic) synergy += 0.2; // связка Клинок + Реликвия
+      if (hasCrown) synergy += 0.3;
+
+      const lvlMult = 1 + (u.level - 1) * 0.1;
+      return base * lvlMult * synergy * getCurrentEvent().incomeMult;
     }
 
-    function switchTab(tab, btnEl) {
-      currentTab = tab;
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      render();
+    function addXpAndCoins(coinsGain, xpGain = 20) {
+      currentUser.coins += coinsGain;
+      currentUser.xp += xpGain;
+      const need = currentUser.level * 400;
+      while (currentUser.xp >= need) {
+        currentUser.xp -= need;
+        currentUser.level += 1;
+        showToast(`Новый уровень: ${currentUser.level}!`);
+      }
     }
 
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
-
-    function openInfoModal(title, html) {
-      document.getElementById("infoModalTitle").textContent = title;
-      document.getElementById("infoModalBody").innerHTML = html;
-      openModal("infoModal");
+    function getNickClass(login, allSorted) {
+      const idx = allSorted.findIndex(x => x.login === login);
+      if (idx === 0) return "nick-top1";
+      if (idx === 1) return "nick-top2";
+      if (idx === 2) return "nick-top3";
+      const u = db[login];
+      if (u && (u.role === "CREATOR" || u.equippedItems.includes("item_crown") || u.level >= 5)) {
+        return "nick-legend";
+      }
+      return "";
     }
 
-    function showRules() {
-      openInfoModal(
-        "Правила игры Shadow Hunter",
-        `<p>1. Честная игра: запрещено использование автокликеров, скриптов и обход механик турнира.</p>
-         <p>2. Турниры: призы начисляются за результаты в рамках активного сезона согласно правилам этапа.</p>
-         <p>3. Индивидуальные рамки и статусы выдаются администрацией за заслуги, победы или по решению создателя.</p>
-         <p>4. Администрация вправе корректировать баланс при технических сбоях или нарушениях.</p>`
-      );
+    function fmt(n) {
+      const num = Math.floor(Number(n) || 0);
+      if (num >= 1e9) return (num / 1e9).toFixed(2) + "B";
+      if (num >= 1e6) return (num / 1e6).toFixed(2) + "M";
+      if (num >= 1e3) return (num / 1e3).toFixed(1) + "K";
+      return String(num);
     }
 
-    function showPrivacy() {
-      openInfoModal(
-        "Политика конфиденциальности",
-        `<p>Для работы аккаунта и рейтинга в <b>Shadow Hunter</b> используются данные профиля Telegram (ID, имя/никнейм), выбранный аватар и внутриигровой прогресс.</p>
-         <p>Мы не продаём и не передаём персональные данные третьим лицам. Локальные копии сохранений используются для быстрого входа и защиты прогресса при обновлении.</p>`
-      );
+    function setNav(nav, btn) {
+      activeNav = nav;
+      document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderAll();
     }
 
-    function formatNumber(num) {
-      const n = Math.floor(Number(num) || 0);
-      if (n >= 1e9) return (n / 1e9).toFixed(2) + " B";
-      if (n >= 1e6) return (n / 1e6).toFixed(2) + " M";
-      if (n >= 1e3) return (n / 1e3).toFixed(1) + " K";
-      return String(n);
+    function renderHud() {
+      if (!currentUser) return;
+      document.getElementById("hudCoins").textContent = fmt(currentUser.coins);
+      document.getElementById("hudGems").textContent = fmt(currentUser.gems);
+      document.getElementById("hudIncome").textContent = fmt(calcIncomePerSec(currentUser));
+      document.getElementById("hudEvent").textContent = getCurrentEvent().name.split(" (")[0];
     }
 
-    function formatDuration(sec) {
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      return h > 0 ? `${h} ч ${m} мин` : `${m} мин`;
-    }
+    function renderAll() {
+      renderHud();
+      const view = document.getElementById("mainView");
+      const sortedPlayers = Object.values(db).sort((a, b) => b.coins - a.coins);
 
-    function renderTopbar() {
-      const inc = calcIncomePerSec();
-      document.getElementById("capitalDisplay").textContent = formatNumber(state.capital);
-      document.getElementById("incomeDisplay").textContent = `+${formatNumber(inc)} / сек`;
-      document.getElementById("boostBadge").style.display = state.globalBoostX2 ? "inline-flex" : "none";
-    }
-
-    function render() {
-      renderTopbar();
-      const container = document.getElementById("appContainer");
-
-      if (currentTab === "empire") {
-        container.innerHTML = `
+      if (activeNav === "empire") {
+        view.innerHTML = `
           <div class="screen">
-            <div class="card">
-              <h2 class="anim-title" style="margin:0 0 4px; font-size:20px;">Предприятия империи</h2>
-              <div class="muted">Покупайте точки дохода — доход растёт автоматически каждую секунду.</div>
+            <div class="card ${currentUser.bg}">
+              <div class="row">
+                <div>
+                  <div class="anim-title" style="font-size:20px;">Империя Теней</div>
+                  <div class="muted">Уровень ${currentUser.level} • XP ${currentUser.xp}/${currentUser.level * 400}</div>
+                </div>
+                <button class="btn btn-gold" onclick="tapEmpire()">⚡ Тап (+${fmt(25 * currentUser.level)})</button>
+              </div>
             </div>
+
             ${BUSINESSES.map(b => {
-              const count = state.businesses[b.id] || 0;
-              const cost = getBusinessCost(b, count);
-              const perSec = count * b.baseIncome * (1 + (state.level - 1) * 0.1) * (state.globalBoostX2 ? 2 : 1);
+              const cnt = currentUser.businesses[b.id] || 0;
+              const cost = Math.floor(b.costCoins * Math.pow(b.mult, cnt));
               return `
                 <div class="card">
-                  <div class="row-between">
+                  <div class="row">
                     <div>
-                      <strong>${b.name}</strong> <span class="muted">(x${count})</span>
-                      <div class="muted">Доход: +${formatNumber(perSec)} / сек</div>
+                      <strong>${b.name}</strong> <span class="muted">(x${cnt})</span>
+                      <div class="muted">База: +${fmt(b.income)}/сек • Цена: 🪙 ${fmt(cost)}</div>
                     </div>
-                    <button class="btn btn-sm" onclick="buyBusiness('${b.id}')">Купить • ${formatNumber(cost)}</button>
+                    <button class="btn btn-sm" onclick="buyBusiness('${b.id}')">Прокачать</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+
+            <div class="card">
+              <div class="row" style="margin-bottom:8px;">
+                <strong class="anim-title" style="font-size:16px;">Рейтинг Легенд (нажмите для просмотра портфеля)</strong>
+              </div>
+              ${sortedPlayers.map((p, i) => `
+                <div class="card" style="padding:10px; margin-bottom:8px; cursor:pointer;" onclick="openPortfolio('${p.login}')">
+                  <div class="row">
+                    <div>
+                      <strong>#${i + 1}</strong>
+                      <span class="${getNickClass(p.login, sortedPlayers)}">${p.login}</span>
+                      ${p.role === "CREATOR" ? `<span class="badge">CREATOR</span>` : ""}
+                      <div class="muted">Титул: ${p.title} • Ур. ${p.level}</div>
+                    </div>
+                    <strong style="color:var(--gold);">🪙 ${fmt(p.coins)}</strong>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      } else if (activeNav === "shop") {
+        const filtered = SHOP_ITEMS.filter(it => shopTab === "all" || it.cat === shopTab);
+        view.innerHTML = `
+          <div class="screen">
+            <div class="card">
+              <div class="anim-title" style="font-size:20px;">Магазин Аур, Фонов и Реликвий</div>
+              <div class="muted">Монеты — для доступных улучшений, Алмазы — для легендарных предметов и аниме-фонов.</div>
+            </div>
+
+            <div class="tabs-bar">
+              <button class="pill-tab ${shopTab === "all" ? "active" : ""}" onclick="shopTab='all'; renderAll()">Всё</button>
+              <button class="pill-tab ${shopTab === "bg" ? "active" : ""}" onclick="shopTab='bg'; renderAll()">Аниме и Ауры</button>
+              <button class="pill-tab ${shopTab === "frame" ? "active" : ""}" onclick="shopTab='frame'; renderAll()">Рамки</button>
+              <button class="pill-tab ${shopTab === "item" ? "active" : ""}" onclick="shopTab='item'; renderAll()">Предметы</button>
+            </div>
+
+            ${filtered.map(it => {
+              const isOwned = currentUser.owned.includes(it.id) || currentUser.owned.includes(it.cls);
+              const priceLabel = it.priceType === "gems" ? `💎 ${it.price}` : `🪙 ${fmt(it.price)}`;
+              const btnClass = it.priceType === "gems" ? "btn-gem" : "btn-gold";
+              return `
+                <div class="card ${it.cat === "bg" ? it.cls : ""}">
+                  <div class="row">
+                    <div style="max-width:72%;">
+                      <strong>${it.name}</strong>
+                      <div class="muted">${it.desc}</div>
+                    </div>
+                    ${isOwned
+                      ? `<button class="btn btn-sm btn-ghost" onclick="equipShopItem('${it.id}')">Надеть</button>`
+                      : `<button class="btn btn-sm ${btnClass}" onclick="buyShopItem('${it.id}')">${priceLabel}</button>`
+                    }
                   </div>
                 </div>
               `;
             }).join("")}
           </div>
         `;
-      } else if (currentTab === "tournament") {
-        const remHours = Math.max(1, Math.floor((tournamentEndsAt - Date.now()) / 3600000));
-        const lb = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]")
-          .sort((a, b) => (b.tournamentEarned || 0) - (a.tournamentEarned || 0));
-        container.innerHTML = `
+      } else if (activeNav === "games") {
+        view.innerHTML = `
+          <div class="screen">
+            <div class="tabs-bar">
+              <button class="pill-tab ${gamesTab === "dice" ? "active" : ""}" onclick="gamesTab='dice'; renderAll()">🎲 Игральные кости</button>
+              <button class="pill-tab ${gamesTab === "cards" ? "active" : ""}" onclick="gamesTab='cards'; renderAll()">🃏 Карточный турнир</button>
+              <button class="pill-tab ${gamesTab === "chat" ? "active" : ""}" onclick="gamesTab='chat'; renderAll()">🌐 Всемирный чат</button>
+            </div>
+
+            ${gamesTab === "dice" ? `
+              <div class="card" style="text-align:center;">
+                <div class="anim-title" style="font-size:20px;">Игральные Кости Теней</div>
+                <div class="muted">Бросьте два кубика: сумма ≥ 8 приносит выигрыш в монетах и алмазах!</div>
+                <div class="dice-row">
+                  <div class="die" id="die1">🎲</div>
+                  <div class="die" id="die2">🎲</div>
+                </div>
+                <label class="muted">Ставка монет</label>
+                <input id="diceBet" type="number" value="1000" />
+                <button class="btn btn-gold" style="width:100%;" onclick="rollDice()">Бросить кости</button>
+                <div class="muted" id="diceOutcome" style="margin-top:10px;"></div>
+              </div>
+            ` : gamesTab === "cards" ? `
+              <div class="card">
+                <div class="anim-title" style="font-size:20px;">Карточный Турнир</div>
+                <div class="muted">Побеждайте соперников колодой и забирайте призы в монетах и алмазах.</div>
+                <div class="cards-arena">
+                  <div class="duel-card">
+                    <div class="badge">ВАША КАРТА</div>
+                    <h4 style="margin:8px 0 4px;">${playerCard.name}</h4>
+                    <div class="muted">Атака: <b>${playerCard.atk}</b> • Защита: <b>${playerCard.def}</b></div>
+                  </div>
+                  <div class="duel-card">
+                    <div class="badge">СОПЕРНИК</div>
+                    <h4 style="margin:8px 0 4px;">${enemyCard.name}</h4>
+                    <div class="muted">Атака: <b>${enemyCard.atk}</b> • Защита: <b>${enemyCard.def}</b></div>
+                  </div>
+                </div>
+                <p style="text-align:center; margin:12px 0; font-weight:700; color:#67e8f9;">${duelResultText}</p>
+                <button class="btn" style="width:100%;" onclick="playCardRound()">Сыграть раунд турнира</button>
+              </div>
+            ` : `
+              <div class="card">
+                <div class="anim-title" style="font-size:18px; margin-bottom:8px;">Всемирный Чат Игроков</div>
+                <div class="chat-box" id="chatBox">${renderChatMessages(sortedPlayers)}</div>
+                <div style="display:flex; gap:6px; margin-top:10px;">
+                  <input id="chatInput" type="text" placeholder="Написать всем в чат..." style="margin:0;" />
+                  <button class="btn btn-sm" onclick="sendChatMsg()">Отправить</button>
+                </div>
+              </div>
+            `}
+           </div>
+        `;
+      } else if (activeNav === "quests") {
+        refreshQuestTimers(currentUser);
+        const rem3 = Math.max(1, Math.ceil((currentUser.q3ResetAt - Date.now()) / 60000));
+        const rem24 = Math.max(1, Math.ceil((currentUser.q24ResetAt - Date.now()) / 3600000));
+        view.innerHTML = `
           <div class="screen">
             <div class="card">
-              <div class="row-between">
-                <h2 class="anim-title" style="margin:0; font-size:20px;">Сезонный турнир теней</h2>
-                <span class="pill" style="color:#fbbf24;">⏳ ${remHours} ч</span>
+              <div class="row">
+                <strong class="anim-title" style="font-size:17px;">Квесты каждые 3 часа</strong>
+                <span class="badge">Обновление через ${rem3} мин</span>
               </div>
-              <p class="muted" style="margin-top:6px;">Приз за 1 место: <b>1 000 000 монет</b> + индивидуальная рамка <b>«Монарх Теней»</b>.</p>
-              <div class="pill">Ваш турнирный счёт: <strong style="color:#34d399;">${formatNumber(state.tournamentEarned)}</strong></div>
-            </div>
-            ${lb.map((p, i) => `
-              <div class="leader-item ${i === 0 ? "top-1" : ""}">
-                <div>
-                  <strong>#${i + 1} ${p.name}</strong>
-                  ${p.role === "CREATOR" ? `<span class="badge-creator">CREATOR</span>` : ""}
-                  <div class="muted">Уровень ${p.level}</div>
-                </div>
-                <strong style="color:#fbbf24;">${formatNumber(p.tournamentEarned || 0)}</strong>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      } else if (currentTab === "top") {
-        const lb = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]");
-        container.innerHTML = `
-          <div class="screen">
-            <div class="card">
-              <h2 class="anim-title" style="margin:0 0 4px; font-size:20px;">Рейтинг магнатов</h2>
-              <div class="muted">Топ игроков по капиталу империи.</div>
-            </div>
-            ${lb.map((p, idx) => `
-              <div class="leader-item ${idx === 0 ? "top-1" : ""}">
-                <div>
-                  <strong>#${idx + 1} ${p.name}</strong>
-                  ${p.role === "CREATOR" ? `<span class="badge-creator">CREATOR</span>` : ""}
-                  <div class="muted">Уровень: ${p.level}</div>
-                </div>
-                <strong style="color:#fbbf24;">${formatNumber(p.capital)}</strong>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      } else if (currentTab === "profile") {
-        const defaultAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1e2242"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#a78bfa" font-size="40" font-family="sans-serif">SH</text></svg>`);
-        container.innerHTML = `
-          <div class="screen">
-            <div class="card" style="text-align:center;">
-              <div class="avatar-wrap frame-${state.frame}">
-                <img src="${state.avatar || defaultAvatar}" alt="avatar" />
-              </div>
-              <div>
-                <strong style="font-size:17px;">${state.name}</strong>
-                ${state.role === "CREATOR" ? `<span class="badge-creator">CREATOR</span>` : ""}
-              </div>
-              <div class="muted mt-2">Уровень: ${state.level} • XP: ${state.xp} / ${state.level * 500} • ID: ${state.userId}</div>
-
-              <div style="text-align:left; margin-top:12px;">
-                <label class="muted">Загрузить фото из галереи:</label>
-                <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" />
-
-                <label class="muted">Рамки аватара (включая индивидуальные):</label>
-                <div class="frames-grid">
-                  ${FRAMES.map(f => {
-                    const unlocked = state.unlockedFrames.includes(f.id);
-                    const active = state.frame === f.id;
-                    return `
-                      <button class="frame-option ${active ? "active" : ""} ${!unlocked ? "locked" : ""}" onclick="selectFrame('${f.id}')">
-                        <div>${f.name}</div>
-                        <div class="muted">${unlocked ? (active ? "Активна" : "Выбрать") : "Только через Админку"}</div>
+              ${QUESTS_3H.map(q => {
+                const prog = currentUser.q3Progress[q.id] || 0;
+                const done = prog >= q.target;
+                const claimed = currentUser.q3Claimed.includes(q.id);
+                return `
+                  <div class="card" style="padding:10px; margin-top:10px; margin-bottom:0;">
+                    <div class="row">
+                      <div>
+                        <strong>${q.title}</strong>
+                        <div class="muted">Прогресс: ${Math.min(prog, q.target)}/${q.target} • Награда: 🪙 ${fmt(q.rewardCoins)} + 💎 ${q.rewardGems}</div>
+                      </div>
+                      <button class="btn btn-sm ${done && !claimed ? "btn-gold" : "btn-ghost"}" onclick="claimQuest('3h', '${q.id}')">
+                        ${claimed ? "Забрано" : done ? "Забрать" : "В пути"}
                       </button>
-                    `;
-                  }).join("")}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="card">
+              <div class="row">
+                <strong class="anim-title" style="font-size:17px;">Квесты каждые 24 часа</strong>
+                <span class="badge">Обновление через ${rem24} ч</span>
+              </div>
+              ${QUESTS_24H.map(q => {
+                const prog = currentUser.q24Progress[q.id] || 0;
+                const done = prog >= q.target;
+                const claimed = currentUser.q24Claimed.includes(q.id);
+                return `
+                  <div class="card" style="padding:10px; margin-top:10px; margin-bottom:0;">
+                    <div class="row">
+                      <div>
+                        <strong>${q.title}</strong>
+                        <div class="muted">Прогресс: ${Math.min(prog, q.target)}/${q.target} • Награда: 🪙 ${fmt(q.rewardCoins)} + 💎 ${q.rewardGems}</div>
+                      </div>
+                      <button class="btn btn-sm ${done && !claimed ? "btn-gold" : "btn-ghost"}" onclick="claimQuest('24h', '${q.id}')">
+                        ${claimed ? "Забрано" : done ? "Забрать" : "В пути"}
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="card">
+              <strong class="anim-title" style="font-size:16px;">Активация промокода</strong>
+              <input id="userPromoInput" type="text" placeholder="Введите промокод от администратора" />
+              <button class="btn btn-sm btn-gem" style="width:100%;" onclick="redeemPromo()">Активировать промокод</button>
+            </div>
+          </div>
+        `;
+      } else if (activeNav === "profile") {
+        const fallbackAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1b2242"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#c084fc" font-size="38" font-family="sans-serif">SH</text></svg>`);
+        view.innerHTML = `
+          <div class="screen">
+            <div class="card ${currentUser.bg}">
+              <div class="row" style="justify-content:flex-start; gap:14px;">
+                <div class="avatar-ring ${currentUser.frame}">
+                  <img src="${currentUser.avatar || fallbackAvatar}" alt="ava" />
+                </div>
+                <div>
+                  <div class="${getNickClass(currentUser.login, sortedPlayers)}" style="font-size:18px;">${currentUser.login}</div>
+                  <div class="muted">Титул: <b>${currentUser.title}</b></div>
+                  <div class="muted">Уровень: ${currentUser.level} • Роль: ${currentUser.role}</div>
+                  <button class="btn btn-sm btn-ghost" style="margin-top:6px;" onclick="openPortfolio('${currentUser.login}')">Открыть мой портфель</button>
                 </div>
               </div>
+
+              <label class="muted" style="margin-top:12px;">Сменить аватар из галереи</label>
+              <input type="file" accept="image/*" onchange="uploadAvatar(event)" />
             </div>
 
             <div class="card">
-              <strong class="anim-title" style="font-size:15px;">Промокод</strong>
-              <input id="promoInput" type="text" placeholder="Введите промокод (например, SHADOW2026)" />
-              <button class="btn btn-sm" style="width:100%;" onclick="applyPromo()">Активировать</button>
+              <strong class="anim-title" style="font-size:16px;">Инвентарь и синергия предметов</strong>
+              <div class="muted" style="margin-bottom:8px;">Нажмите на предмет, чтобы надеть или снять его в портфеле.</div>
+              ${currentUser.owned.filter(id => id.startsWith("item_")).length === 0
+                ? `<div class="muted">Предметов пока нет — загляните в Магазин.</div>`
+                : currentUser.owned.filter(id => id.startsWith("item_")).map(id => {
+                    const meta = SHOP_ITEMS.find(x => x.id === id);
+                    const eq = currentUser.equippedItems.includes(id);
+                    return `
+                      <div class="row" style="padding:7px 0; border-bottom:1px solid var(--border);">
+                        <div>
+                          <strong>${meta ? meta.name : id}</strong>
+                          <div class="muted">${meta ? meta.desc : ""}</div>
+                        </div>
+                        <button class="btn btn-sm ${eq ? "btn-gold" : "btn-ghost"}" onclick="toggleEquipItem('${id}')">
+                          ${eq ? "Надето" : "Надеть"}
+                        </button>
+                      </div>
+                    `;
+                  }).join("")
+              }
             </div>
 
             <div class="card">
-              <div style="display:flex; gap:8px;">
-                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="showRules()">📜 Правила игры</button>
-                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="showPrivacy()">🔒 Конфиденциальность</button>
+              <strong class="anim-title" style="font-size:16px;">Достижения</strong>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                ${currentUser.achievements.map(a => `<span class="badge">🏅 ${a}</span>`).join("")}
+              </div>
+              <div class="row" style="margin-top:14px;">
+                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="showRulesV10()">📜 Правила игры</button>
+                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="showPrivacyV10()">🔒 Конфиденциальность</button>
               </div>
             </div>
           </div>
@@ -787,18 +1209,347 @@
       }
     }
 
+    function tapEmpire() {
+      const gain = 25 * currentUser.level * getCurrentEvent().incomeMult;
+      addXpAndCoins(gain, 10);
+      trackProgress("3h", "q3_tap", 1);
+      saveCurrent();
+      renderAll();
+    }
+
+    function buyBusiness(id) {
+      const b = BUSINESSES.find(x => x.id === id);
+      const cnt = currentUser.businesses[id] || 0;
+      const cost = Math.floor(b.costCoins * Math.pow(b.mult, cnt));
+      if (currentUser.coins < cost) return showToast("Недостаточно монет");
+      currentUser.coins -= cost;
+      currentUser.businesses[id] = cnt + 1;
+      addXpAndCoins(0, 45);
+      saveCurrent();
+      renderAll();
+    }
+
+    function buyShopItem(id) {
+      const it = SHOP_ITEMS.find(x => x.id === id);
+      if (!it) return;
+      if (it.priceType === "gems") {
+        if (currentUser.gems < it.price) return showToast("Недостаточно алмазов");
+        currentUser.gems -= it.price;
+      } else {
+        if (currentUser.coins < it.price) return showToast("Недостаточно монет");
+        currentUser.coins -= it.price;
+      }
+      const token = it.cat === "bg" ? it.cls : it.cat === "frame" ? it.cls : it.id;
+      if (!currentUser.owned.includes(token)) currentUser.owned.push(token);
+      if (it.cat === "bg") currentUser.bg = it.cls;
+      if (it.cat === "frame") currentUser.frame = it.cls;
+      if (it.cat === "item" && !currentUser.equippedItems.includes(it.id)) currentUser.equippedItems.push(it.id);
+      if (!currentUser.achievements.includes("Коллекционер Теней")) currentUser.achievements.push("Коллекционер Теней");
+      saveCurrent();
+      showToast(`Куплено: ${it.name}`);
+      renderAll();
+    }
+
+    function equipShopItem(id) {
+      const it = SHOP_ITEMS.find(x => x.id === id);
+      if (!it) return;
+      if (it.cat === "bg") currentUser.bg = it.cls;
+      if (it.cat === "frame") currentUser.frame = it.cls;
+      if (it.cat === "item" && !currentUser.equippedItems.includes(it.id)) currentUser.equippedItems.push(it.id);
+      saveCurrent();
+      showToast(`Применено: ${it.name}`);
+      renderAll();
+    }
+
+    function toggleEquipItem(id) {
+      const idx = currentUser.equippedItems.indexOf(id);
+      if (idx >= 0) currentUser.equippedItems.splice(idx, 1);
+      else currentUser.equippedItems.push(id);
+      saveCurrent();
+      renderAll();
+    }
+
+    function uploadAvatar(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 180;
+          canvas.height = 180;
+          canvas.getContext("2d").drawImage(img, 0, 0, 180, 180);
+          currentUser.avatar = canvas.toDataURL("image/jpeg", 0.8);
+          saveCurrent();
+          showToast("Аватар обновлён");
+          renderAll();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function rollDice() {
+      const bet = Math.max(100, Number(document.getElementById("diceBet").value || 100));
+      if (currentUser.coins < bet) return showToast("Недостаточно монет для ставки");
+      currentUser.coins -= bet;
+      trackProgress("3h", "q3_dice", 1);
+
+      const d1 = document.getElementById("die1");
+      const d2 = document.getElementById("die2");
+      d1.classList.add("rolling");
+      d2.classList.add("rolling");
+
+      setTimeout(() => {
+        const r1 = Math.floor(Math.random() * 6) + 1;
+        const r2 = Math.floor(Math.random() * 6) + 1;
+        d1.textContent = r1;
+        d2.textContent = r2;
+        d1.classList.remove("rolling");
+        d2.classList.remove("rolling");
+
+        const sum = r1 + r2;
+        const relicBonus = currentUser.equippedItems.includes("item_relic") ? 1.15 : 1;
+        if (sum >= 8) {
+          const winCoins = Math.floor(bet * 2 * relicBonus);
+          const winGems = getCurrentEvent().gemBonus + (sum >= 11 ? 2 : 1);
+          addXpAndCoins(winCoins, 25);
+          currentUser.gems += winGems;
+          document.getElementById("diceOutcome").innerHTML = `<b style="color:#34d399;">Победа! Сумма ${sum}: +🪙 ${fmt(winCoins)} и +💎 ${winGems}</b>`;
+        } else {
+          document.getElementById("diceOutcome").innerHTML = `<span style="color:#fb7185;">Сумма ${sum} — удача ускользнула. Попробуйте ещё!</span>`;
+        }
+        saveCurrent();
+        renderHud();
+      }, 260);
+    }
+
+    function playCardRound() {
+      trackProgress("24h", "q24_cards", 1);
+      const relicBonus = currentUser.equippedItems.includes("item_relic") ? 12 : 0;
+      const pPower = playerCard.atk + Math.floor(playerCard.def * 0.4) + relicBonus + Math.floor(Math.random() * 25);
+      const ePower = enemyCard.atk + Math.floor(enemyCard.def * 0.4) + Math.floor(Math.random() * 25);
+
+      if (pPower >= ePower) {
+        const prizeCoins = 4500;
+        const prizeGems = 3 + getCurrentEvent().gemBonus;
+        addXpAndCoins(prizeCoins, 35);
+        currentUser.gems += prizeGems;
+        duelResultText = `🏆 Вы победили (${pPower} против ${ePower})! Награда: +🪙 ${fmt(prizeCoins)} и +💎 ${prizeGems}`;
+      } else {
+        duelResultText = `⚔️ Соперник сильнее (${pPower} против ${ePower}). Соберите новую комбинацию!`;
+      }
+      enemyCard = {
+        name: ["Тёмный Жнец", "Призрак Арены", "Валькирия Теней"][Math.floor(Math.random() * 3)],
+        atk: 50 + Math.floor(Math.random() * 35),
+        def: 35 + Math.floor(Math.random() * 30)
+      };
+      saveCurrent();
+      renderAll();
+    }
+
+    function renderChatMessages(sortedPlayers) {
+      const msgs = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
+      if (!msgs.length) {
+        return `<div class="muted">Чат пока пуст — напишите первое сообщение!</div>`;
+      }
+      return msgs.map(m => `
+        <div class="chat-msg">
+          <div class="row">
+            <span style="cursor:pointer;" onclick="openPortfolio('${m.sender}')">
+              <strong class="${getNickClass(m.sender, sortedPlayers)}">${m.sender}</strong>
+              <span class="badge">${m.title}</span>
+            </span>
+            <span class="muted">${m.time}</span>
+          </div>
+          <div style="margin-top:4px; font-size:13px;">${escapeHtml(m.text)}</div>
+        </div>
+      `).join("");
+    }
+
+    function sendChatMsg() {
+      const inp = document.getElementById("chatInput");
+      const text = (inp.value || "").trim();
+      if (!text) return;
+      const msgs = JSON.parse(localStorage.getItem(CHAT_KEY) || "[]");
+      const now = new Date();
+      msgs.push({
+        sender: currentUser.login,
+        title: currentUser.title,
+        text,
+        time: now.toTimeString().slice(0, 5)
+      });
+      localStorage.setItem(CHAT_KEY, JSON.stringify(msgs.slice(-40)));
+      inp.value = "";
+      trackProgress("24h", "q24_chat", 1);
+      saveCurrent();
+      renderAll();
+    }
+
+    function claimQuest(bucket, qId) {
+      refreshQuestTimers(currentUser);
+      const list = bucket === "3h" ? QUESTS_3H : QUESTS_24H;
+      const progMap = bucket === "3h" ? currentUser.q3Progress : currentUser.q24Progress;
+      const claimedList = bucket === "3h" ? currentUser.q3Claimed : currentUser.q24Claimed;
+      const q = list.find(x => x.id === qId);
+      if (!q || claimedList.includes(qId)) return;
+      if ((progMap[qId] || 0) < q.target) return showToast("Задание ещё не выполнено");
+
+      claimedList.push(qId);
+      addXpAndCoins(q.rewardCoins, 40);
+      currentUser.gems += q.rewardGems;
+      saveCurrent();
+      showToast(`Награда получена: +🪙 ${fmt(q.rewardCoins)}, +💎 ${q.rewardGems}`);
+      renderAll();
+    }
+
+    function redeemPromo() {
+      const code = (document.getElementById("userPromoInput").value || "").trim().toUpperCase();
+      if (!code) return;
+      if (currentUser.usedPromos.includes(code)) return showToast("Вы уже активировали этот промокод");
+
+      const promos = JSON.parse(localStorage.getItem(PROMOS_KEY) || "{}");
+      const p = promos[code];
+      if (!p) return showToast("Промокод не найден");
+      if (p.usesLeft <= 0) return showToast("Лимит активаций промокода исчерпан");
+
+      p.usesLeft -= 1;
+      promos[code] = p;
+      localStorage.setItem(PROMOS_KEY, JSON.stringify(promos));
+
+      currentUser.usedPromos.push(code);
+      addXpAndCoins(p.coins, 50);
+      currentUser.gems += p.gems;
+      saveCurrent();
+      showToast(`Приз «${p.prizeTitle}»: +🪙 ${fmt(p.coins)}, +💎 ${p.gems}`);
+      renderAll();
+    }
+
+    // Админ-функции (только при роли CREATOR)
+    function openAdminModal() {
+      if (!currentUser || currentUser.role !== "CREATOR") {
+        return showToast("Доступ запрещён: нужна роль CREATOR");
+      }
+      document.getElementById("admCurrentEventLabel").textContent = getCurrentEvent().name;
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function admGiveResources() {
+      if (currentUser.role !== "CREATOR") return;
+      const targetLogin = (document.getElementById("admUser").value || currentUser.login).trim();
+      const target = db[targetLogin];
+      if (!target) return showToast("Игрок с таким логином не найден");
+
+      const c = Math.max(0, Number(document.getElementById("admCoins").value || 0));
+      const g = Math.max(0, Number(document.getElementById("admGems").value || 0));
+      const title = (document.getElementById("admTitle").value || "").trim();
+
+      target.coins += c;
+      target.gems += g;
+      if (title) target.title = title;
+      saveDB(db);
+      if (target.login === currentUser.login) currentUser = target;
+      showToast(`Выдано для ${target.login}: +🪙 ${fmt(c)}, +💎 ${g}`);
+      renderAll();
+    }
+
+    function admCreatePromo() {
+      if (currentUser.role !== "CREATOR") return;
+      const code = (document.getElementById("promoCodeInput").value || "").trim().toUpperCase();
+      const maxUses = Math.max(1, Number(document.getElementById("promoMaxUses").value || 1));
+      const prizeTitle = (document.getElementById("promoPrizeTitle").value || "Награда Творца").trim();
+      const coins = Math.max(0, Number(document.getElementById("promoCoins").value || 0));
+      const gems = Math.max(0, Number(document.getElementById("promoGems").value || 0));
+
+      if (!code) return showToast("Укажите код промокода");
+      const promos = JSON.parse(localStorage.getItem(PROMOS_KEY) || "{}");
+      promos[code] = { prizeTitle, coins, gems, usesLeft: maxUses };
+      localStorage.setItem(PROMOS_KEY, JSON.stringify(promos));
+      showToast(`Промокод ${code} создан (активаций: ${maxUses})`);
+    }
+
+    function admCycleEvent() {
+      if (currentUser.role !== "CREATOR") return;
+      eventIndex = (eventIndex + 1) % EVENTS.length;
+      document.getElementById("admCurrentEventLabel").textContent = getCurrentEvent().name;
+      showToast(`Активирован: ${getCurrentEvent().name}`);
+      renderAll();
+    }
+
+    // Просмотр чужого или своего портфеля
+    function openPortfolio(login) {
+      const p = db[login];
+      if (!p) return;
+      const sortedPlayers = Object.values(db).sort((a, b) => b.coins - a.coins);
+      const fallbackAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1b2242"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#22d3ee" font-size="38" font-family="sans-serif">SH</text></svg>`);
+      const itemsHtml = p.equippedItems.length
+        ? p.equippedItems.map(id => `<span class="badge">${SHOP_ITEMS.find(x => x.id === id)?.name || id}</span>`).join(" ")
+        : `<span class="muted">Нет экипированных предметов</span>`;
+
+      document.getElementById("portfolioContent").innerHTML = `
+        <div class="card ${p.bg}" style="margin-bottom:10px;">
+          <div class="row" style="align-items:flex-start;">
+            <div style="display:flex; gap:12px; align-items:center;">
+              <div class="avatar-ring ${p.frame}">
+                <img src="${p.avatar || fallbackAvatar}" alt="ava" />
+              </div>
+              <div>
+                <div class="${getNickClass(p.login, sortedPlayers)}" style="font-size:18px;">${p.login}</div>
+                <div class="badge">${p.title}</div>
+                <div class="muted" style="margin-top:4px;">Уровень ${p.level} • 🪙 ${fmt(p.coins)} • 💎 ${fmt(p.gems)}</div>
+              </div>
+            </div>
+            <button class="btn btn-sm btn-ghost" onclick="closeModal('portfolioModal')">✕</button>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <strong>Витрина предметов и реликвий</strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">${itemsHtml}</div>
+        </div>
+      `;
+      document.getElementById("portfolioModal").classList.add("open");
+    }
+
+    function showRulesV10() {
+      document.getElementById("infoTitle").textContent = "Правила игры Shadow Hunter 10.0.0.0";
+      document.getElementById("infoBody").innerHTML = `
+        <p>1. Честная игра в костях, карточном турнире, квестах и чате — без скриптов и обхода механик.</p>
+        <p>2. Монеты и алмазы добываются в империи, играх, квестах и промокодах; легендарные предметы и аниме-фоны доступны в магазине.</p>
+        <p>3. Промокоды имеют ограничение по числу активаций, которое задаёт главный администратор.</p>
+        <p>4. Права администрирования закрепляются за аккаунтами создателей и не передаются посторонним.</p>
+      `;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function showPrivacyV10() {
+      document.getElementById("infoTitle").textContent = "Политика конфиденциальности";
+      document.getElementById("infoBody").innerHTML = `
+        <p>В <b>Shadow Hunter v10.0.0.0</b> сохраняются логин, пароль/сессия входа, внутриигровые валюты, прогресс квестов, выбранные фоны, рамки, портфель и сообщения чата.</p>
+        <p>Данные используются исключительно для работы игрового мира и не передаются третьим лицам.</p>
+      `;
+      document.getElementById("infoModal").classList.add("open");
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeModalBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    // Пассивный доход каждую секунду
     setInterval(() => {
-      const inc = calcIncomePerSec();
+      if (!currentUser) return;
+      const inc = calcIncomePerSec(currentUser);
       if (inc > 0) {
-        state.capital += inc;
-        state.tournamentEarned += inc;
-        saveState();
-        renderTopbar();
+        currentUser.coins += inc;
+        saveCurrent();
+        renderHud();
       }
     }, 1000);
 
-    syncLeaderboard();
-    render();
+    runPreloader();
   </script>
 </body>
 </html>
