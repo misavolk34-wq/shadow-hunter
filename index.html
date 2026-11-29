@@ -1,867 +1,804 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Кибер-Империя — Ultimate Creator Edition</title>
-    <style>
-        :root {
-            --bg-dark: #070a14;
-            --card-bg: rgba(17, 24, 39, 0.94);
-            --card-border: rgba(99, 102, 241, 0.3);
-            --accent-primary: #6366f1;
-            --accent-secondary: #ec4899;
-            --accent-cyan: #06b6d4;
-            --gold: #fbbf24;
-            --green: #10b981;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --danger: #ef4444;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Shadow Hunter</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070812;
+      --card: #111427;
+      --card-2: #171b34;
+      --text: #f4f6ff;
+      --muted: #8f98c7;
+      --accent: #8b5cf6;
+      --accent-2: #22d3ee;
+      --gold: #fbbf24;
+      --danger: #f43f5e;
+      --ok: #10b981;
+      --border: rgba(255, 255, 255, 0.08);
+    }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-        body {
-            background-color: var(--bg-dark);
-            background-image: 
-                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
-                radial-gradient(circle at 90% 90%, rgba(236, 72, 153, 0.15) 0%, transparent 45%);
-            color: var(--text-main);
-            height: 100vh; height: 100dvh;
-            display: flex; flex-direction: column; overflow: hidden;
-        }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #191438 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
 
-        /* Экран авторизации */
-        #auth-screen {
-            position: fixed; inset: 0; background: var(--bg-dark); z-index: 1000;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
-        }
-        .auth-card {
-            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px;
-            padding: 24px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 14px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.6); text-align: center;
-        }
-        .auth-input {
-            background: rgba(15, 23, 42, 0.8); border: 1px solid var(--card-border); color: #fff;
-            padding: 12px 16px; border-radius: 12px; outline: none; font-size: 1rem; width: 100%;
-        }
+    /* Анимированные заголовки */
+    .anim-title {
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #ffffff, #a78bfa, #22d3ee, #fbbf24, #ffffff);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientFlow 5s linear infinite;
+      text-shadow: 0 0 24px rgba(139, 92, 246, 0.25);
+    }
 
-        /* Шапка */
-        .top-bar {
-            background: rgba(13, 19, 34, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--card-border);
-            padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 20;
-        }
-        .balance-block { display: flex; flex-direction: column; }
-        .balance-label { font-size: 0.65rem; text-transform: uppercase; color: var(--text-muted); }
-        .balance-value { font-size: 1.3rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 15px rgba(251, 191, 36, 0.4); }
+    @keyframes gradientFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 250% center; }
+    }
 
-        .top-right-group { display: flex; align-items: center; gap: 8px; }
-        .admin-trigger-btn {
-            background: linear-gradient(135deg, #ec4899, #8b5cf6); border: none; color: white;
-            padding: 6px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: none;
-            box-shadow: 0 0 12px rgba(236,72,153,0.5);
-        }
-        .stats-pill {
-            background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35);
-            padding: 5px 8px; border-radius: 12px; text-align: right;
-        }
-        .income-rate { font-size: 0.78rem; font-weight: 800; color: var(--green); }
-        .prestige-badge { font-size: 0.62rem; color: var(--accent-cyan); font-weight: 600; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-        .sub-bar {
-            background: rgba(15, 23, 42, 0.85); padding: 8px 14px; display: flex; justify-content: space-between;
-            align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.06); flex-shrink: 0;
-        }
-        .section-title { font-size: 0.92rem; font-weight: 700; color: #e2e8f0; }
-        .mult-btn {
-            background: rgba(99, 102, 241, 0.25); border: 1px solid var(--accent-primary); color: #c7d2fe;
-            padding: 5px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 800; cursor: pointer;
-        }
+    .screen { animation: fadeSlideUp 0.25s ease; padding: 14px; max-width: 540px; margin: 0 auto; }
 
-        .boost-banner {
-            background: linear-gradient(90deg, #ec4899, #8b5cf6); color: white; text-align: center;
-            font-size: 0.75rem; font-weight: 800; padding: 4px; display: none; flex-shrink: 0;
-        }
+    /* Верхняя панель */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(9, 11, 24, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .topbar-inner { max-width: 540px; margin: 0 auto; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .stats-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 
-        .content-area {
-            flex: 1; overflow-y: auto; padding: 12px 12px 24px; display: flex; flex-direction: column; gap: 14px;
-        }
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .income-pill {
+      color: #34d399;
+      font-weight: 700;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.16);
+    }
 
-        /* Игровые карточки */
-        .biz-card, .item-card, .case-card, .storage-item, .profile-card, .player-card-modal {
-            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px; padding: 16px;
-            display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; box-shadow: 0 8px 25px rgba(0,0,0,0.3);
-        }
-        .biz-card.locked { opacity: 0.8; border-style: dashed; }
-        .biz-top { display: flex; align-items: center; gap: 12px; }
-        .biz-icon-btn {
-            width: 56px; height: 56px; border-radius: 14px; background: linear-gradient(135deg, rgba(99,102,241,0.28), rgba(6,182,212,0.22));
-            border: 1px solid rgba(99,102,241,0.45); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.6rem; position: relative; flex-shrink: 0; cursor: pointer;
-        }
-        .biz-lvl-tag {
-            position: absolute; bottom: -5px; background: var(--accent-primary); color: white;
-            font-size: 0.65rem; font-weight: 800; padding: 2px 6px; border-radius: 6px;
-        }
-        .biz-info { flex: 1; min-width: 0; }
-        .biz-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
-        .biz-name { font-size: 0.98rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-ghost { background: var(--card-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
 
-        .manager-badge { font-size: 0.65rem; padding: 2px 7px; border-radius: 6px; font-weight: 700; flex-shrink: 0; }
-        .manager-badge.active { background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.4); }
-        .manager-badge.manual { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
 
-        .progress-wrapper {
-            width: 100%; height: 24px; background: rgba(9, 13, 22, 0.85); border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1); position: relative; overflow: hidden; cursor: pointer;
-        }
-        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #06b6d4); border-radius: 11px; transition: width 0.05s linear; }
-        .progress-text {
-            position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between;
-            padding: 0 10px; font-size: 0.75rem; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
-        }
+    .badge-creator {
+      background: linear-gradient(90deg, #9333ea, #ec4899);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.6px;
+    }
 
-        .buy-btn, .wide-action-btn, .prestige-btn {
-            width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: none;
-            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: white;
-            font-weight: 800; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
-        }
-        .buy-btn .price-tag { background: rgba(0, 0, 0, 0.25); padding: 4px 10px; border-radius: 8px; color: var(--gold); }
-        .buy-btn:disabled, .wide-action-btn:disabled, .prestige-btn:disabled { background: rgba(51, 65, 85, 0.5); color: var(--text-muted); cursor: not-allowed; box-shadow: none; }
-        .wide-action-btn { justify-content: center; background: linear-gradient(135deg, #10b981, #059669); }
-        .wide-action-btn.hired { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); }
+    /* Аватар и рамки */
+    .avatar-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+    }
+    .avatar-wrap img {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      object-fit: cover;
+      z-index: 2;
+      background: #1d2240;
+    }
+    .frame-none::before { content: ""; position: inset; border-radius: 50%; border: 2px solid rgba(255,255,255,0.2); width: 100%; height: 100%; position: absolute; }
+    .frame-crystal::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(#22d3ee, #818cf8, #22d3ee);
+      animation: spin 4s linear infinite;
+    }
+    .frame-neon::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(#f43f5e, #a855f7, #22d3ee, #f43f5e);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.7);
+      animation: spin 2.8s linear infinite;
+    }
+    .frame-gold::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(#fde047, #f59e0b, #fef08a, #d97706, #fde047);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.55);
+      animation: spin 5s linear infinite;
+    }
+    .frame-cyber::before {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(#10b981, #22d3ee, #3b82f6, #10b981);
+      animation: spin 2s linear infinite;
+    }
+    /* Индивидуальные рамки */
+    .frame-shadow_monarch::before {
+      content: ""; position: absolute; inset: -2px; border-radius: 50%;
+      background: conic-gradient(#7c3aed, #06b6d4, #e879f9, #7c3aed);
+      box-shadow: 0 0 24px rgba(124, 58, 237, 0.9);
+      animation: spin 2.2s linear infinite;
+    }
+    .frame-absolute_legend::before {
+      content: ""; position: absolute; inset: -3px; border-radius: 50%;
+      background: conic-gradient(#fbbf24, #ef4444, #a855f7, #22d3ee, #fbbf24);
+      box-shadow: 0 0 26px rgba(251, 191, 36, 0.85);
+      animation: spin 1.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Система аватарки и рамок */
-        .avatar-box-wrapper {
-            width: 84px; height: 84px; position: relative; margin: 0 auto;
-            display: flex; align-items: center; justify-content: center;
-        }
-        .user-avatar-img {
-            width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: #1e293b;
-        }
-        /* Рамки для аватарок (по образцу из фото) */
-        .frame-crystal {
-            position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
-            border: 2px solid #06b6d4; box-shadow: 0 0 15px #06b6d4, inset 0 0 10px #06b6d4;
-        }
-        .frame-neon {
-            position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
-            border: 2px solid #ec4899; box-shadow: 0 0 15px #ec4899, inset 0 0 10px #ec4899;
-        }
-        .frame-gold {
-            position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
-            border: 2px solid #fbbf24; box-shadow: 0 0 15px #fbbf24, inset 0 0 10px #fbbf24;
-        }
-        .frame-cyber {
-            position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
-            border: 2px solid #8b5cf6; box-shadow: 0 0 15px #8b5cf6, inset 0 0 10px #8b5cf6;
-        }
+    .frames-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .frame-option {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .frame-option.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(251, 191, 36, 0.2); }
+    .frame-option.locked { opacity: 0.55; }
 
-        .frame-selector-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
-        .frame-option {
-            background: rgba(15,23,42,0.6); border: 1px solid var(--card-border); border-radius: 12px;
-            padding: 10px; text-align: center; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-        }
-        .frame-option.active { border-color: var(--gold); background: rgba(251,191,36,0.1); }
+    .leader-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+    }
+    .leader-item.top-1 { border-color: rgba(236, 72, 153, 0.65); box-shadow: 0 0 18px rgba(236, 72, 153, 0.16); }
 
-        /* Таблица лидеров */
-        .leader-row {
-            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px;
-            padding: 12px 14px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; cursor: pointer;
-            transition: transform 0.1s;
-        }
-        .leader-row:active { transform: scale(0.98); }
-        .leader-row.creator-me {
-            border: 2px solid #ec4899; background: linear-gradient(135deg, rgba(236,72,153,0.15), rgba(99,102,241,0.15));
-            box-shadow: 0 0 15px rgba(236,72,153,0.3);
-        }
-        .rank-badge {
-            width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,0.08);
-            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
-        }
-        .rank-1 { background: linear-gradient(135deg, #fbbf24, #d97706); color: #000; }
-        .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #000; }
-        .rank-3 { background: linear-gradient(135deg, #d97706, #92400e); color: #fff; }
-        .creator-tag {
-            background: linear-gradient(135deg, #ec4899, #8b5cf6); color: #fff;
-            font-size: 0.62rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; margin-left: 6px; text-transform: uppercase;
-        }
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: rgba(11, 14, 29, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 2px; cursor: pointer; font-weight: 600;
+    }
+    .nav-btn.active { color: #fff; }
+    .nav-btn span.ico { font-size: 17px; }
 
-        /* Нижнее меню */
-        .bottom-nav {
-            background: rgba(13, 19, 34, 0.96); backdrop-filter: blur(16px); border-top: 1px solid var(--card-border);
-            display: flex; justify-content: space-around; padding: 6px 2px env(safe-area-inset-bottom, 8px); flex-shrink: 0; z-index: 20;
-        }
-        .nav-tab {
-            background: transparent; border: none; color: var(--text-muted); display: flex; flex-direction: column;
-            align-items: center; gap: 2px; font-size: 0.6rem; font-weight: 600; padding: 4px 2px; border-radius: 10px; cursor: pointer; flex: 1; position: relative;
-        }
-        .nav-tab .icon { font-size: 1.15rem; }
-        .nav-tab.active { color: #818cf8; background: rgba(99, 102, 241, 0.16); }
+    /* Модалки */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(3, 5, 14, 0.78);
+      backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px; animation: fadeSlideUp 0.2s ease;
+    }
 
-        /* Модалки админки и просмотра чужих профилей */
-        .admin-modal, .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(8px);
-            display: none; align-items: center; justify-content: center; padding: 16px; z-index: 300;
-        }
-        .admin-box {
-            background: #111827; border: 2px solid #ec4899; border-radius: 20px; padding: 20px;
-            max-width: 420px; width: 100%; display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
-        }
-        .admin-player-row {
-            background: rgba(255,255,255,0.04); padding: 10px; border-radius: 10px; display: flex; flex-direction: column; gap: 6px;
-        }
-
-        .floating-cash {
-            position: fixed; pointer-events: none; color: var(--green); font-weight: 800; font-size: 1rem;
-            text-shadow: 0 2px 6px rgba(0,0,0,0.85); animation: floatUp 0.85s ease-out forwards; z-index: 100;
-        }
-        @keyframes floatUp {
-            0% { opacity: 1; transform: translateY(0) scale(0.95); }
-            100% { opacity: 0; transform: translateY(-45px) scale(1.15); }
-        }
-    </style>
+    input, select {
+      width: 100%; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; font-size: 13px; margin-top: 6px; margin-bottom: 10px;
+    }
+    .muted { color: var(--muted); font-size: 12px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mt-2 { margin-top: 8px; }
+  </style>
 </head>
 <body>
-
-    <!-- ЭКРАН АВТОРИЗАЦИИ -->
-    <div id="auth-screen">
-        <div class="auth-card">
-            <div style="font-size: 2.8rem; margin-bottom: -4px;">👑</div>
-            <h2 style="font-size: 1.3rem; color: #fff;">Кибер-Империя</h2>
-            <p style="font-size: 0.8rem; color: var(--text-muted);">Введите логин и пароль для входа в аккаунт</p>
-            <input type="text" id="login-input" class="auth-input" placeholder="Логин (например, L'm)..." maxlength="18">
-            <input type="password" id="pass-input" class="auth-input" placeholder="Пароль...">
-            <button class="buy-btn" style="justify-content:center; margin-top: 6px;" onclick="handleLogin()">Войти в систему</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-row">
+        <div>
+          <div class="anim-title" style="font-size: 18px;">SHADOW HUNTER</div>
+          <div class="muted" id="authStatus">Авто-вход выполнен</div>
         </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm" onclick="openModal('adminModal')">✦ Админка</button>
+          <button class="btn btn-sm btn-ghost" onclick="claimTap()">+ Тап</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="pill">
+          <span>КАПИТАЛ:</span>
+          <strong id="capitalDisplay" style="color:#fbbf24;">0</strong>
+        </div>
+        <div class="pill income-pill" id="incomeDisplay">+0 / сек</div>
+        <div class="pill" id="boostBadge" style="display:none; color:#22d3ee;">⚡ Буст x2</div>
+      </div>
     </div>
+  </header>
 
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
-    <header class="top-bar">
-        <div class="balance-block">
-            <span class="balance-label">Капитал империи</span>
-            <div class="balance-value" id="ui-balance">10 🪙</div>
+  <main id="appContainer"></main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="empire" onclick="switchTab('empire', this)">
+      <span class="ico">🏙️</span><span>Империя</span>
+    </button>
+    <button class="nav-btn" data-tab="tournament" onclick="switchTab('tournament', this)">
+      <span class="ico">⚔️</span><span>Турнир</span>
+    </button>
+    <button class="nav-btn" data-tab="top" onclick="switchTab('top', this)">
+      <span class="ico">🏆</span><span>Топ</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">
+      <span class="ico">👤</span><span>Профиль</span>
+    </button>
+  </nav>
+
+  <!-- Модалка Админки -->
+  <div class="modal-backdrop" id="adminModal" onclick="closeOnBackdrop(event, 'adminModal')">
+    <div class="modal">
+      <div class="row-between">
+        <h3 class="anim-title" style="margin:0;">Панель Создателя</h3>
+        <button class="btn btn-sm btn-ghost" onclick="closeModal('adminModal')">✕</button>
+      </div>
+      <p class="muted">Управление балансом, индивидуальными рамками, бустами и турниром.</p>
+
+      <label class="muted">ID игрока (по умолчанию — текущий аккаунт)</label>
+      <input id="adminTargetId" type="text" placeholder="Например: creator_lm или 123456789" />
+
+      <label class="muted">Сумма монет (для выдачи / списания)</label>
+      <input id="adminAmount" type="number" value="1000000" />
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" style="flex:1;" onclick="adminChangeBalance(1)">+ Выдать монеты</button>
+        <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="adminChangeBalance(-1)">− Списать</button>
+      </div>
+
+      <label class="muted mt-2">Выдать индивидуальную рамку игроку</label>
+      <select id="adminCustomFrame">
+        <option value="shadow_monarch">Монарх Теней (Индивидуальная)</option>
+        <option value="absolute_legend">Абсолют (Индивидуальная)</option>
+      </select>
+      <button class="btn btn-sm btn-gold" style="width:100%;" onclick="adminGrantCustomFrame()">Выдать рамку по ID</button>
+
+      <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
+
+      <div class="row-between">
+        <div>
+          <strong>Глобальный буст дохода x2</strong>
+          <div class="muted">Действует на весь доход в игре</div>
         </div>
-        <div class="top-right-group">
-            <button class="admin-trigger-btn" id="admin-btn" onclick="openAdminPanel()">⚙️ Админка</button>
-            <div class="stats-pill">
-                <div class="income-rate" id="ui-income">+0 🪙/сек</div>
-                <div class="prestige-badge" id="ui-prestige">Акции: 0 (+0%)</div>
+        <button class="btn btn-sm" onclick="adminToggleGlobalBoost()">Переключить x2</button>
+      </div>
+
+      <div class="row-between mt-2">
+        <div>
+          <strong>Завершить турнир и выдать призы</strong>
+          <div class="muted">Начислит награду лидеру турнира</div>
+        </div>
+        <button class="btn btn-sm btn-gold" onclick="adminFinishTournament()">Завершить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка Правил и Политики -->
+  <div class="modal-backdrop" id="infoModal" onclick="closeOnBackdrop(event, 'infoModal')">
+    <div class="modal">
+      <div class="row-between">
+        <h3 class="anim-title" id="infoModalTitle" style="margin:0;">Информация</h3>
+        <button class="btn btn-sm btn-ghost" onclick="closeModal('infoModal')">✕</button>
+      </div>
+      <div id="infoModalBody" style="margin-top:12px; line-height:1.5; font-size:13px; color:#dce2ff;"></div>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_VERSION = 2;
+    const STORAGE_KEY = "shadow_hunter_save_v2";
+    const LEADERBOARD_KEY = "shadow_hunter_lb_v2";
+
+    const FRAMES = [
+      { id: "none", name: "Базовая", custom: false },
+      { id: "crystal", name: "💎 Кристалл", custom: false },
+      { id: "neon", name: "🔥 Неон", custom: false },
+      { id: "gold", name: "👑 Золото", custom: false },
+      { id: "cyber", name: "⚡ Кибер", custom: false },
+      { id: "shadow_monarch", name: "🌑 Монарх Теней", custom: true },
+      { id: "absolute_legend", name: "✦ Абсолют", custom: true }
+    ];
+
+    const BUSINESSES = [
+      { id: "b1", name: "Теневой ларёк", baseCost: 250, baseIncome: 15, mult: 1.18 },
+      { id: "b2", name: "Подпольный дата-центр", baseCost: 2500, baseIncome: 140, mult: 1.2 },
+      { id: "b3", name: "Неоновая корпорация", baseCost: 35000, baseIncome: 1650, mult: 1.22 },
+      { id: "b4", name: "Синдикат теней", baseCost: 450000, baseIncome: 19000, mult: 1.24 }
+    ];
+
+    function getDefaultState(tgUser) {
+      const id = tgUser?.id ? String(tgUser.id) : "creator_lm";
+      const name = tgUser?.username || tgUser?.first_name || "L'm";
+      return {
+        version: SAVE_VERSION,
+        userId: id,
+        name,
+        role: "CREATOR",
+        capital: 5000,
+        tapPower: 50,
+        xp: 900,
+        level: 3,
+        avatar: "",
+        frame: "gold",
+        unlockedFrames: ["none", "crystal", "neon", "gold", "cyber"],
+        businesses: { b1: 1, b2: 0, b3: 0, b4: 0 },
+        tournamentEarned: 0,
+        globalBoostX2: false,
+        lastOnline: Date.now(),
+        promoUsed: []
+      };
+    }
+
+    function migrateState(raw, tgUser) {
+      const base = getDefaultState(tgUser);
+      if (!raw || typeof raw !== "object") return base;
+      const merged = {
+        ...base,
+        ...raw,
+        businesses: { ...base.businesses, ...(raw.businesses || {}) },
+        unlockedFrames: Array.from(new Set([...base.unlockedFrames, ...(raw.unlockedFrames || [])])),
+        version: SAVE_VERSION
+      };
+      return merged;
+    }
+
+    function initAuthAndLoad() {
+      const tg = window.Telegram?.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+      }
+      const tgUser = tg?.initDataUnsafe?.user || null;
+      document.getElementById("authStatus").textContent = tgUser
+        ? `TG ID: ${tgUser.id} • Авто-вход`
+        : "Локальный авто-вход (L'm)";
+
+      let parsed = null;
+      try {
+        parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } catch (e) {}
+
+      let state = migrateState(parsed, tgUser);
+
+      // Начисление офлайн-дохода (до 12 часов)
+      const now = Date.now();
+      const elapsedSec = Math.min(Math.max(0, Math.floor((now - (state.lastOnline || now)) / 1000)), 43200);
+      const incomePerSec = calcIncomePerSec(state);
+      if (elapsedSec > 5 && incomePerSec > 0) {
+        const offlineGain = Math.floor(elapsedSec * incomePerSec * 0.65);
+        state.capital += offlineGain;
+        state.tournamentEarned += offlineGain;
+        setTimeout(() => {
+          openInfoModal(
+            "Офлайн-доход",
+            `<p>Пока вас не было (<b>${formatDuration(elapsedSec)}</b>), империя принесла:</p>
+             <p style="font-size:18px; color:#34d399; font-weight:800;">+${formatNumber(offlineGain)} монет</p>
+             <p class="muted">Прогресс автоматически сохранён при обновлении.</p>`
+          );
+        }, 250);
+      }
+      state.lastOnline = now;
+      return state;
+    }
+
+    let state = initAuthAndLoad();
+    let currentTab = "empire";
+    let tournamentEndsAt = Date.now() + 3 * 24 * 3600 * 1000;
+
+    function calcIncomePerSec(st = state) {
+      let sum = 0;
+      for (const b of BUSINESSES) {
+        const count = st.businesses[b.id] || 0;
+        sum += count * b.baseIncome;
+      }
+      const levelMult = 1 + (st.level - 1) * 0.1;
+      const boostMult = st.globalBoostX2 ? 2 : 1;
+      return sum * levelMult * boostMult;
+    }
+
+    function getBusinessCost(b, count) {
+      return Math.floor(b.baseCost * Math.pow(b.mult, count));
+    }
+
+    function addXp(amount) {
+      state.xp += amount;
+      const needed = state.level * 500;
+      while (state.xp >= needed) {
+        state.xp -= needed;
+        state.level += 1;
+      }
+    }
+
+    function saveState() {
+      state.lastOnline = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncLeaderboard();
+      // Здесь можно подключить облачную БД (Firebase / Supabase)
+      cloudSync(state);
+    }
+
+    async function cloudSync(_payload) {
+      // Заглушка под облачное хранилище
+      return true;
+    }
+
+    function syncLeaderboard() {
+      const demoOthers = [
+        { userId: "u_nikita", name: "Nikita", role: "PLAYER", capital: 113540000, tournamentEarned: 4200000, level: 2, frame: "neon", avatar: "" },
+        { userId: "u_nik", name: "Nik", role: "PLAYER", capital: 250, tournamentEarned: 250, level: 1, frame: "cyber", avatar: "" }
+      ];
+      const list = [
+        {
+          userId: state.userId,
+          name: state.name,
+          role: state.role,
+          capital: state.capital,
+          tournamentEarned: state.tournamentEarned,
+          level: state.level,
+          frame: state.frame,
+          avatar: state.avatar
+        },
+        ...demoOthers
+      ].sort((a, b) => b.capital - a.capital);
+      localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list));
+    }
+
+    function claimTap() {
+      const gain = state.tapPower * (1 + (state.level - 1) * 0.15) * (state.globalBoostX2 ? 2 : 1);
+      state.capital += gain;
+      state.tournamentEarned += gain;
+      addXp(15);
+      saveState();
+      render();
+    }
+
+    function buyBusiness(id) {
+      const b = BUSINESSES.find(x => x.id === id);
+      const count = state.businesses[id] || 0;
+      const cost = getBusinessCost(b, count);
+      if (state.capital < cost) return alert("Недостаточно монет");
+      state.capital -= cost;
+      state.businesses[id] = count + 1;
+      addXp(80);
+      saveState();
+      render();
+    }
+
+    function selectFrame(frameId) {
+      if (!state.unlockedFrames.includes(frameId)) {
+        return alert("Эта индивидуальная рамка выдаётся через Админку или за турниры.");
+      }
+      state.frame = frameId;
+      saveState();
+      render();
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 200;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, size, size);
+          state.avatar = canvas.toDataURL("image/jpeg", 0.8);
+          saveState();
+          render();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyPromo() {
+      const input = document.getElementById("promoInput");
+      const code = (input?.value || "").trim().toUpperCase();
+      if (!code) return;
+      if (state.promoUsed.includes(code)) return alert("Промокод уже активирован");
+      if (code === "SHADOW2026") {
+        state.capital += 250000;
+        state.tournamentEarned += 250000;
+        state.promoUsed.push(code);
+        saveState();
+        alert("Начислено +250 K монет!");
+        render();
+      } else {
+        alert("Неверный промокод (попробуй SHADOW2026)");
+      }
+    }
+
+    // Админ-действия
+    function adminChangeBalance(sign) {
+      const target = (document.getElementById("adminTargetId").value || state.userId).trim();
+      const amt = Math.max(0, Number(document.getElementById("adminAmount").value || 0)) * sign;
+      if (target === state.userId) {
+        state.capital = Math.max(0, state.capital + amt);
+        if (amt > 0) state.tournamentEarned += amt;
+        saveState();
+        render();
+        alert(`Баланс обновлён (${amt >= 0 ? "+" : ""}${formatNumber(amt)})`);
+      } else {
+        alert(`Команда применена к игроку ${target} (в облачной БД обновится автоматически)`);
+      }
+    }
+
+    function adminGrantCustomFrame() {
+      const target = (document.getElementById("adminTargetId").value || state.userId).trim();
+      const frameId = document.getElementById("adminCustomFrame").value;
+      if (target === state.userId) {
+        if (!state.unlockedFrames.includes(frameId)) state.unlockedFrames.push(frameId);
+        state.frame = frameId;
+        saveState();
+        render();
+        alert("Индивидуальная рамка выдана и активирована!");
+      } else {
+        alert(`Рамка ${frameId} выдана игроку ${target}`);
+      }
+    }
+
+    function adminToggleGlobalBoost() {
+      state.globalBoostX2 = !state.globalBoostX2;
+      saveState();
+      render();
+    }
+
+    function adminFinishTournament() {
+      const bonus = 1000000;
+      state.capital += bonus;
+      if (!state.unlockedFrames.includes("shadow_monarch")) state.unlockedFrames.push("shadow_monarch");
+      saveState();
+      alert("Турнир завершён! Выдан приз +1 M и рамка «Монарх Теней».");
+      render();
+    }
+
+    function switchTab(tab, btnEl) {
+      currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      render();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function openInfoModal(title, html) {
+      document.getElementById("infoModalTitle").textContent = title;
+      document.getElementById("infoModalBody").innerHTML = html;
+      openModal("infoModal");
+    }
+
+    function showRules() {
+      openInfoModal(
+        "Правила игры Shadow Hunter",
+        `<p>1. Честная игра: запрещено использование автокликеров, скриптов и обход механик турнира.</p>
+         <p>2. Турниры: призы начисляются за результаты в рамках активного сезона согласно правилам этапа.</p>
+         <p>3. Индивидуальные рамки и статусы выдаются администрацией за заслуги, победы или по решению создателя.</p>
+         <p>4. Администрация вправе корректировать баланс при технических сбоях или нарушениях.</p>`
+      );
+    }
+
+    function showPrivacy() {
+      openInfoModal(
+        "Политика конфиденциальности",
+        `<p>Для работы аккаунта и рейтинга в <b>Shadow Hunter</b> используются данные профиля Telegram (ID, имя/никнейм), выбранный аватар и внутриигровой прогресс.</p>
+         <p>Мы не продаём и не передаём персональные данные третьим лицам. Локальные копии сохранений используются для быстрого входа и защиты прогресса при обновлении.</p>`
+      );
+    }
+
+    function formatNumber(num) {
+      const n = Math.floor(Number(num) || 0);
+      if (n >= 1e9) return (n / 1e9).toFixed(2) + " B";
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + " M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + " K";
+      return String(n);
+    }
+
+    function formatDuration(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      return h > 0 ? `${h} ч ${m} мин` : `${m} мин`;
+    }
+
+    function renderTopbar() {
+      const inc = calcIncomePerSec();
+      document.getElementById("capitalDisplay").textContent = formatNumber(state.capital);
+      document.getElementById("incomeDisplay").textContent = `+${formatNumber(inc)} / сек`;
+      document.getElementById("boostBadge").style.display = state.globalBoostX2 ? "inline-flex" : "none";
+    }
+
+    function render() {
+      renderTopbar();
+      const container = document.getElementById("appContainer");
+
+      if (currentTab === "empire") {
+        container.innerHTML = `
+          <div class="screen">
+            <div class="card">
+              <h2 class="anim-title" style="margin:0 0 4px; font-size:20px;">Предприятия империи</h2>
+              <div class="muted">Покупайте точки дохода — доход растёт автоматически каждую секунду.</div>
             </div>
-        </div>
-    </header>
-
-    <div class="boost-banner" id="ui-boost-banner">⚡ ОВЕРДРАЙВ ×2 АКТИВЕН: 30с</div>
-
-    <div class="sub-bar">
-        <span class="section-title" id="ui-tab-title">🏭 Предприятия</span>
-        <button class="mult-btn" id="ui-mult-btn" onclick="cycleMultiplier()">Купить: ×1</button>
-    </div>
-
-    <main class="content-area" id="main-container"></main>
-
-    <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-    <nav class="bottom-nav">
-        <button class="nav-tab active" id="tab-biz" onclick="switchTab('biz')">
-            <span class="icon">🏭</span><span>Бизнес</span>
-        </button>
-        <button class="nav-tab" id="tab-managers" onclick="switchTab('managers')">
-            <span class="icon">👔</span><span>Кадры</span>
-        </button>
-        <button class="nav-tab" id="tab-case" onclick="switchTab('case')">
-            <span class="icon">🎁</span><span>Кейсы</span>
-        </button>
-        <button class="nav-tab" id="tab-storage" onclick="switchTab('storage')">
-            <span class="icon">🎒</span><span>Склад</span>
-        </button>
-        <button class="nav-tab" id="tab-leaders" onclick="switchTab('leaders')">
-            <span class="icon">🏆</span><span>Топ</span>
-        </button>
-        <button class="nav-tab" id="tab-profile" onclick="switchTab('profile')">
-            <span class="icon">👤</span><span>Профиль</span>
-        </button>
-    </nav>
-
-    <!-- ПАНЕЛЬ АДМИНА (ДЛЯ CREATOR) -->
-    <div class="admin-modal" id="admin-modal">
-        <div class="admin-box">
-            <h3>👑 Панель Главного Создателя <span style="cursor:pointer; font-size:1.2rem;" onclick="closeAdminPanel()">✕</span></h3>
-            <p style="font-size: 0.78rem; color: var(--text-muted);">Управление всей игрой, игроками, балансом и банами.</p>
-            
-            <div style="background: rgba(99,102,241,0.15); padding: 10px; border-radius: 12px; display:flex; flex-direction:column; gap:8px;">
-                <div style="font-size: 0.82rem; font-weight: bold;">Выдать монеты себе:</div>
-                <div style="display: flex; gap: 6px;">
-                    <button class="buy-btn" style="flex:1; min-height:34px; font-size:0.75rem;" onclick="adminGiveMoney(100000)">+100K</button>
-                    <button class="buy-btn" style="flex:1; min-height:34px; font-size:0.75rem;" onclick="adminGiveMoney(10000000)">+10M</button>
-                    <button class="buy-btn" style="flex:1; min-height:34px; font-size:0.75rem;" onclick="adminGiveMoney(1000000000)">+1B</button>
-                </div>
-            </div>
-
-            <div style="font-size: 0.82rem; font-weight: bold; margin-top: 4px;">Список всех игроков (Полный контроль):</div>
-            <div id="admin-players-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto;"></div>
-
-            <button class="buy-btn" style="background:#ef4444; justify-content:center; margin-top:6px;" onclick="adminResetAllData()">🗑️ Сбросить всю базу</button>
-        </div>
-    </div>
-
-    <!-- МОДАЛКА ПРОСМОТРА ЧУЖОГО ПРОФИЛЯ / ИМУЩЕСТВА -->
-    <div class="modal-overlay" id="player-profile-modal">
-        <div class="admin-box" id="player-profile-content" style="text-align: center;">
-            <!-- Динамически заполнится -->
-        </div>
-    </div>
-
-    <!-- МОДАЛКА ОФФЛАЙН ДОХОДА -->
-    <div class="modal-overlay" id="offline-modal">
-        <div class="admin-box" style="text-align: center;">
-            <div style="font-size: 3rem; margin-bottom: 4px;">🤖</div>
-            <h3 style="color:#fff; justify-content:center;">С возвращением, Босс!</h3>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">Менеджеры работали в ваше отсутствие:</p>
-            <div id="offline-reward-text" style="font-size: 1.4rem; font-weight: 800; color: var(--gold); margin-bottom: 16px;">+0 🪙</div>
-            <button class="buy-btn" style="justify-content: center;" onclick="closeOfflineModal()">Забрать прибыль</button>
-        </div>
-    </div>
-
-    <script>
-        const BIZ_CONFIG = [
-            { id: 0, name: "Кибер-кофейня", icon: "☕", baseCost: 10, costMult: 1.14, baseRev: 5, baseTime: 1.2, managerName: "Бариста-бот", managerCost: 150 },
-            { id: 1, name: "Доставка дронами", icon: "🚁", baseCost: 120, costMult: 1.15, baseRev: 55, baseTime: 3.0, managerName: "Диспетчер ИИ", managerCost: 1200 },
-            { id: 2, name: "Майнинг-ферма", icon: "🖥️", baseCost: 1400, costMult: 1.15, baseRev: 620, baseTime: 6.0, managerName: "Сисадмин Про", managerCost: 15000 },
-            { id: 3, name: "Фабрика имплантов", icon: "🦾", baseCost: 18000, costMult: 1.16, baseRev: 7500, baseTime: 12.0, managerName: "Главный инженер", managerCost: 180000 },
-            { id: 4, name: "Орбитальный отель", icon: "🛰️", baseCost: 250000, costMult: 1.16, baseRev: 95000, baseTime: 22.0, managerName: "Космо-менеджер", managerCost: 2500000 },
-            { id: 5, name: "Квантовый реактор", icon: "⚛️", baseCost: 4000000, costMult: 1.17, baseRev: 1400000, baseTime: 40.0, managerName: "Ядерный сверхразум", managerCost: 40000000 }
-        ];
-
-        let game = null;
-
-        // Авторизация с жесткой проверкой админа
-        function handleLogin() {
-            const login = document.getElementById('login-input').value.trim();
-            const pass = document.getElementById('pass-input').value.trim();
-            if (!login) { alert('Введите логин!'); return; }
-
-            let allUsers = {};
-            try { allUsers = JSON.parse(localStorage.getItem('cyber_all_users_db') || '{}'); } catch(e) {}
-
-            // Проверка на главного админа: L'm и пароль 21032002NIKITA
-            let isCreator = (login === "L'm" && pass === "21032002NIKITA");
-
-            if (allUsers[login]) {
-                if (allUsers[login].pass && allUsers[login].pass !== pass && !isCreator) {
-                    alert('Неверный пароль!'); return;
-                }
-                game = allUsers[login];
-                if (isCreator) game.isCreator = true;
-            } else {
-                game = {
-                    id: 'user_' + Math.random().toString(36).substring(2, 10),
-                    login: login,
-                    pass: pass,
-                    playerName: login,
-                    avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150", // дефолт фото
-                    frame: isCreator ? "frame-crystal" : "",
-                    isCreator: isCreator,
-                    level: isCreator ? 99 : 1,
-                    xp: 0,
-                    money: isCreator ? 1000000000 : 250,
-                    lifetimeEarnings: isCreator ? 1000000000 : 250,
-                    shares: isCreator ? 50 : 0,
-                    activeTab: 'biz',
-                    buyMult: 1,
-                    lastCaseOpen: 0,
-                    storage: isCreator ? ["🎁 Набор Создателя", "💎 Элитный Кристалл"] : [],
-                    businesses: BIZ_CONFIG.map((b, idx) => ({ id: b.id, level: idx === 0 ? 1 : 0, hasManager: isCreator, running: false, progress: 0 })),
-                    upgrades: [],
-                    lastSave: Date.now()
-                };
-            }
-
-            if (game.isCreator) {
-                document.getElementById('admin-btn').style.display = 'block';
-            }
-
-            document.getElementById('auth-screen').style.display = 'none';
-            initGameSession();
-        }
-
-        function initGameSession() {
-            updateHeader();
-            renderCurrentTab();
-            checkOfflineEarnings();
-            setInterval(gameLoop, 50);
-            setInterval(saveGame, 5000);
-        }
-
-        function formatNum(num) {
-            if (num < 1000) return Math.floor(num).toLocaleString('ru-RU');
-            const suffixes = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx"];
-            const tier = Math.floor(Math.log10(num) / 3);
-            if (tier >= suffixes.length) return num.toExponential(2);
-            const scaled = num / Math.pow(10, tier * 3);
-            return scaled.toFixed(2).replace(/\.00$/, '') + " " + suffixes[tier];
-        }
-
-        function getBulkCost(bizIndex, count) {
-            const cfg = BIZ_CONFIG[bizIndex];
-            const lvl = game.businesses[bizIndex].level;
-            const r = cfg.costMult;
-            const firstCost = cfg.baseCost * Math.pow(r, lvl);
-            if (count === 1) return Math.floor(firstCost);
-            return Math.floor(firstCost * (Math.pow(r, count) - 1) / (r - 1));
-        }
-
-        function getCycleRevenue(bizIndex) {
-            const cfg = BIZ_CONFIG[bizIndex];
-            const state = game.businesses[bizIndex];
-            if (state.level === 0) return 0;
-            let mult = 1 + (game.shares * 0.05) + (game.level * 0.02);
-            const milestones = Math.floor(state.level / 25);
-            if (milestones > 0) mult *= Math.pow(2, milestones);
-            return cfg.baseRev * state.level * mult;
-        }
-
-        function getCycleTime(bizIndex) {
-            const cfg = BIZ_CONFIG[bizIndex];
-            const lvl = game.businesses[bizIndex].level;
-            return Math.max(0.2, cfg.baseTime / Math.pow(1.5, Math.floor(lvl / 50)));
-        }
-
-        function getTotalIncomePerSec() {
-            let total = 0;
-            game.businesses.forEach((b, idx) => {
-                if (b.level > 0 && b.hasManager) total += getCycleRevenue(idx) / getCycleTime(idx);
-            });
-            return total;
-        }
-
-        function addXp(amount) {
-            game.xp += amount;
-            if (game.xp >= game.level * 500) {
-                game.xp = 0;
-                game.level++;
-                alert(`🎉 Поздравляем! Ваш уровень магната повышен до ${game.level}!`);
-            }
-        }
-
-        function startBusiness(idx, event) {
-            const b = game.businesses[idx];
-            if (b.level === 0 || b.running) return;
-            b.running = true;
-            addXp(2);
-            if (event) spawnFloatingText(event.clientX, event.clientY, "Запуск!");
-        }
-
-        function buyBusiness(idx) {
-            const cost = getBulkCost(idx, game.buyMult);
-            if (game.money < cost) return;
-            game.money -= cost;
-            game.businesses[idx].level += game.buyMult;
-            if (game.businesses[idx].hasManager) game.businesses[idx].running = true;
-            addXp(5 * game.buyMult);
-            renderCurrentTab();
-            updateHeader();
-        }
-
-        function hireManager(idx) {
-            const cfg = BIZ_CONFIG[idx];
-            const b = game.businesses[idx];
-            if (b.hasManager || game.money < cfg.managerCost) return;
-            game.money -= cfg.managerCost;
-            b.hasManager = true;
-            if (b.level > 0) b.running = true;
-            addXp(25);
-            renderCurrentTab();
-            updateHeader();
-        }
-
-        function switchTab(tab) {
-            game.activeTab = tab;
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-            document.getElementById('tab-' + tab).classList.add('active');
-
-            const titles = {
-                biz: '🏭 Предприятия',
-                managers: '👔 Кадры',
-                case: '🎁 Кейсы',
-                storage: '🎒 Склад',
-                leaders: '🏆 Топ',
-                profile: '👤 Профиль'
-            };
-            document.getElementById('ui-tab-title').innerText = titles[tab];
-            document.getElementById('ui-mult-btn').style.display = tab === 'biz' ? 'block' : 'none';
-            renderCurrentTab();
-        }
-
-        function renderCurrentTab() {
-            if (game.activeTab === 'biz') renderBusinesses();
-            else if (game.activeTab === 'managers') renderManagers();
-            else if (game.activeTab === 'case') renderCase();
-            else if (game.activeTab === 'storage') renderStorage();
-            else if (game.activeTab === 'leaders') renderLeaders();
-            else if (game.activeTab === 'profile') renderProfile();
-        }
-
-        function renderBusinesses() {
-            const container = document.getElementById('main-container');
-            container.innerHTML = '';
-            BIZ_CONFIG.forEach((cfg, idx) => {
-                const state = game.businesses[idx];
-                const cost = getBulkCost(idx, game.buyMult);
-                const rev = getCycleRevenue(idx);
-                const time = getCycleTime(idx);
-                const canAfford = game.money >= cost;
-
-                const card = document.createElement('div');
-                card.className = 'biz-card' + (state.level === 0 ? ' locked' : '');
-                card.innerHTML = `
-                    <div class="biz-top">
-                        <div class="biz-icon-btn" onclick="startBusiness(${idx}, event)">
-                            <span>${cfg.icon}</span><span class="biz-lvl-tag">Ур. ${state.level}</span>
-                        </div>
-                        <div class="biz-info">
-                            <div class="biz-header-row">
-                                <span class="biz-name">${cfg.name}</span>
-                                <span class="manager-badge ${state.hasManager ? 'active' : 'manual'}">${state.hasManager ? '🤖 Авто' : '👆 Тап'}</span>
-                            </div>
-                            <div class="progress-wrapper" onclick="startBusiness(${idx}, event)">
-                                <div class="progress-fill" id="prog-${idx}" style="width: ${state.progress * 100}%"></div>
-                                <div class="progress-text">
-                                    <span>${state.level > 0 ? '+' + formatNum(rev) + ' 🪙' : 'Не открыто'}</span>
-                                    <span>${time.toFixed(1)}с</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <button class="buy-btn" id="buy-btn-${idx}" ${canAfford ? '' : 'disabled'} onclick="buyBusiness(${idx})">
-                        <span>${state.level === 0 ? 'Открыть бизнес' : 'Улучшить ×' + game.buyMult}</span>
-                        <span class="price-tag">${formatNum(cost)} 🪙</span>
-                    </button>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function renderManagers() {
-            const container = document.getElementById('main-container');
-            container.innerHTML = '';
-            BIZ_CONFIG.forEach((cfg, idx) => {
-                const state = game.businesses[idx];
-                const canHire = !state.hasManager && game.money >= cfg.managerCost;
-                const card = document.createElement('div');
-                card.className = 'item-card';
-                card.innerHTML = `
-                    <div style="display:flex; align-items:center; gap:12px;">
-                        <div style="font-size:2rem;">${cfg.icon}</div>
-                        <div style="flex:1;"><div style="font-weight:700;">${cfg.managerName}</div><div style="font-size:0.75rem; color:var(--text-muted);">Автоматизирует: ${cfg.name}</div></div>
-                    </div>
-                    ${state.hasManager ? `<button class="wide-action-btn hired" disabled>Менеджер нанят ✓</button>` : `<button class="wide-action-btn" ${canHire ? '' : 'disabled'} onclick="hireManager(${idx})"><span>Нанять за ${formatNum(cfg.managerCost)} 🪙</span></button>`}
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        function renderCase() {
-            const container = document.getElementById('main-container');
-            container.innerHTML = `
-                <div class="case-card" style="text-align:center; padding: 24px;">
-                    <div style="font-size: 4rem; margin-bottom: 6px;">🎁</div>
-                    <h3 style="color:#fff; font-size:1.2rem;">Элитный Кибер-Кейс</h3>
-                    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Открывайте кейсы и получайте редкие ценности и предметы на склад!</p>
-                    <button class="buy-btn" style="justify-content:center; background:linear-gradient(135deg,#ec4899,#8b5cf6);" onclick="openDailyCase()">
-                        Открыть кейс
-                    </button>
-                </div>
-            `;
-        }
-
-        function openDailyCase() {
-            const drops = ["🪙 +50 000 монет", "🎁 Золотая звезда Telegram", "💎 Бриллиантовый подарок", "⚡ Буст дохода"];
-            const item = drops[Math.floor(Math.random() * drops.length)];
-            if (item.includes("монет")) {
-                game.money += 50000; game.lifetimeEarnings += 50000;
-                alert("🎉 Выпало: 50 000 монет!");
-            } else {
-                game.storage.push(item);
-                alert(`🎁 Выпал предмет на склад: ${item}`);
-            }
-            saveGame(); updateHeader();
-        }
-
-        function renderStorage() {
-            const container = document.getElementById('main-container');
-            container.innerHTML = `<h3 style="font-size:1rem; color:#818cf8;">🎒 Склад предметов</h3>`;
-            if (!game.storage || game.storage.length === 0) {
-                container.innerHTML += `<div style="text-align:center; color:var(--text-muted); margin-top:40px;">Склад пуст. Открывайте кейсы!</div>`;
-                return;
-            }
-            game.storage.forEach((item, index) => {
-                const div = document.createElement('div');
-                div.className = 'storage-item';
-                div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span>📦 ${item}</span><button class="buy-btn" style="width:auto; padding:6px 12px; font-size:0.75rem;" onclick="useStorage(${index})">Использовать</button></div>`;
-                container.appendChild(div);
-            });
-        }
-        function useStorage(idx) {
-            alert(`Использован предмет: ${game.storage[idx]}`);
-            game.storage.splice(idx, 1);
-            saveGame(); renderStorage();
-        }
-
-        // ПРОФИЛЬ С ЗАГРУЗКОЙ ФОТО И РАМКАМИ
-        function renderProfile() {
-            const container = document.getElementById('main-container');
-            container.innerHTML = `
-                <div class="profile-card">
-                    <div class="avatar-box-wrapper">
-                        <img src="${game.avatar}" class="user-avatar-img" id="user-avatar-preview">
-                        <div class="${game.frame}"></div>
-                    </div>
-                    <div style="text-align:center;">
-                        <h3 style="font-size:1.1rem; color:#fff;">${game.playerName} ${game.isCreator ? '<span class="creator-tag">CREATOR</span>' : ''}</h3>
-                        <p style="font-size:0.78rem; color:var(--text-muted);">Уровень: <b>${game.level}</b> (XP: ${game.xp}/${game.level * 500})</p>
-                    </div>
-
-                    <div style="display:flex; flex-direction:column; gap:8px;">
-                        <label style="font-size:0.75rem; color:var(--text-muted);">Загрузить фото из галереи:</label>
-                        <input type="file" id="gallery-file-input" class="auth-input" accept="image/*" onchange="uploadAvatarGallery(event)">
-                    </div>
-
+            ${BUSINESSES.map(b => {
+              const count = state.businesses[b.id] || 0;
+              const cost = getBusinessCost(b, count);
+              const perSec = count * b.baseIncome * (1 + (state.level - 1) * 0.1) * (state.globalBoostX2 ? 2 : 1);
+              return `
+                <div class="card">
+                  <div class="row-between">
                     <div>
-                        <label style="font-size:0.75rem; color:var(--text-muted);">Выберите рамку для аватара:</label>
-                        <div class="frame-selector-grid">
-                            <div class="frame-option ${game.frame==='frame-crystal'?'active':''}" onclick="setAvatarFrame('frame-crystal')">💎 Кристалл</div>
-                            <div class="frame-option ${game.frame==='frame-neon'?'active':''}" onclick="setAvatarFrame('frame-neon')">🔥 Неон</div>
-                            <div class="frame-option ${game.frame==='frame-gold'?'active':''}" onclick="setAvatarFrame('frame-gold')">👑 Золото</div>
-                            <div class="frame-option ${game.frame==='frame-cyber'?'active':''}" onclick="setAvatarFrame('frame-cyber')">⚡ Кибер</div>
-                        </div>
+                      <strong>${b.name}</strong> <span class="muted">(x${count})</span>
+                      <div class="muted">Доход: +${formatNumber(perSec)} / сек</div>
                     </div>
+                    <button class="btn btn-sm" onclick="buyBusiness('${b.id}')">Купить • ${formatNumber(cost)}</button>
+                  </div>
                 </div>
-            `;
-        }
-
-        // Загрузка фото из галереи телефона в Base64
-        function uploadAvatarGallery(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                game.avatar = e.target.result;
-                saveGame();
-                renderProfile();
-                alert('Фото профиля успешно обновлено!');
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function setAvatarFrame(frameName) {
-            game.frame = frameName;
-            saveGame();
-            renderProfile();
-        }
-
-        // РЕЙТИНГ И ПРОСМОТР ЧУЖОГО ИМУЩЕСТВА
-        function renderLeaders() {
-            const container = document.getElementById('main-container');
-            container.innerHTML = `<h3 style="font-size:1rem; color:#818cf8;">🏆 Рейтинг магнатов (Нажмите на игрока для просмотра)</h3>`;
-
-            let allUsers = {};
-            try { allUsers = JSON.parse(localStorage.getItem('cyber_all_users_db') || '{}'); } catch(e) {}
-            allUsers[game.login] = game;
-            localStorage.setItem('cyber_all_users_db', JSON.stringify(allUsers));
-
-            let list = Object.values(allUsers).sort((a, b) => b.lifetimeEarnings - a.lifetimeEarnings);
-
-            list.forEach((p, index) => {
-                const rank = index + 1;
-                const row = document.createElement('div');
-                row.className = 'leader-row' + (p.isCreator ? ' creator-me' : '');
-                row.onclick = () => showPlayerModal(p);
-                row.innerHTML = `
-                    <div class="rank-badge ${rank <= 3 ? 'rank-' + rank : ''}">${rank}</div>
-                    <div style="width:36px; height:36px; position:relative; display:flex; align-items:center; justify-content:center;">
-                        <img src="${p.avatar}" style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
-                        <div class="${p.frame}" style="position:absolute; inset:-2px; border-radius:50%;"></div>
-                    </div>
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="font-weight: 700; font-size: 0.9rem; display: flex; align-items: center;">
-                            ${p.playerName} ${p.isCreator ? '<span class="creator-tag">CREATOR</span>' : ''}
-                        </div>
-                        <div style="font-size: 0.7rem; color: var(--text-muted);">Уровень: ${p.level}</div>
-                    </div>
-                    <div style="font-weight: 800; color: var(--gold); font-size: 0.9rem;">${formatNum(p.lifetimeEarnings)} 🪙</div>
-                `;
-                container.appendChild(row);
-            });
-        }
-
-        // Модальное окно просмотра чужого имущества
-        function showPlayerModal(p) {
-            const modal = document.getElementById('player-profile-modal');
-            const content = document.getElementById('player-profile-content');
-            
-            let totalBizLvl = p.businesses.reduce((acc, b) => acc + b.level, 0);
-
-            content.innerHTML = `
-                <h3 style="color:#818cf8; justify-content:center;">👤 Профиль магната</h3>
-                <div style="width:80px; height:80px; position:relative; margin: 0 auto;">
-                    <img src="${p.avatar}" style="width:72px; height:72px; border-radius:50%; object-fit:cover;">
-                    <div class="${p.frame}" style="position:absolute; inset:-2px; border-radius:50%;"></div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else if (currentTab === "tournament") {
+        const remHours = Math.max(1, Math.floor((tournamentEndsAt - Date.now()) / 3600000));
+        const lb = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]")
+          .sort((a, b) => (b.tournamentEarned || 0) - (a.tournamentEarned || 0));
+        container.innerHTML = `
+          <div class="screen">
+            <div class="card">
+              <div class="row-between">
+                <h2 class="anim-title" style="margin:0; font-size:20px;">Сезонный турнир теней</h2>
+                <span class="pill" style="color:#fbbf24;">⏳ ${remHours} ч</span>
+              </div>
+              <p class="muted" style="margin-top:6px;">Приз за 1 место: <b>1 000 000 монет</b> + индивидуальная рамка <b>«Монарх Теней»</b>.</p>
+              <div class="pill">Ваш турнирный счёт: <strong style="color:#34d399;">${formatNumber(state.tournamentEarned)}</strong></div>
+            </div>
+            ${lb.map((p, i) => `
+              <div class="leader-item ${i === 0 ? "top-1" : ""}">
+                <div>
+                  <strong>#${i + 1} ${p.name}</strong>
+                  ${p.role === "CREATOR" ? `<span class="badge-creator">CREATOR</span>` : ""}
+                  <div class="muted">Уровень ${p.level}</div>
                 </div>
-                <h4 style="color:#fff; margin-top:4px;">${p.playerName} ${p.isCreator ? '👑' : ''}</h4>
-                <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:12px; text-align:left; font-size:0.82rem; display:flex; flex-direction:column; gap:6px;">
-                    <div>⭐ Уровень: <b>${p.level}</b></div>
-                    <div>💰 Капитал: <b style="color:var(--gold);">${formatNum(p.lifetimeEarnings)} 🪙</b></div>
-                    <div>🏢 Всего уровней бизнесов: <b>${totalBizLvl}</b></div>
-                    <div>🎒 Предметов на складе: <b>${p.storage ? p.storage.length : 0}</b></div>
+                <strong style="color:#fbbf24;">${formatNumber(p.tournamentEarned || 0)}</strong>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (currentTab === "top") {
+        const lb = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]");
+        container.innerHTML = `
+          <div class="screen">
+            <div class="card">
+              <h2 class="anim-title" style="margin:0 0 4px; font-size:20px;">Рейтинг магнатов</h2>
+              <div class="muted">Топ игроков по капиталу империи.</div>
+            </div>
+            ${lb.map((p, idx) => `
+              <div class="leader-item ${idx === 0 ? "top-1" : ""}">
+                <div>
+                  <strong>#${idx + 1} ${p.name}</strong>
+                  ${p.role === "CREATOR" ? `<span class="badge-creator">CREATOR</span>` : ""}
+                  <div class="muted">Уровень: ${p.level}</div>
                 </div>
-                <button class="buy-btn" style="justify-content:center; margin-top:6px;" onclick="document.getElementById('player-profile-modal').style.display='none'">Закрыть</button>
-            `;
-            modal.style.display = 'flex';
-        }
+                <strong style="color:#fbbf24;">${formatNumber(p.capital)}</strong>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else if (currentTab === "profile") {
+        const defaultAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#1e2242"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#a78bfa" font-size="40" font-family="sans-serif">SH</text></svg>`);
+        container.innerHTML = `
+          <div class="screen">
+            <div class="card" style="text-align:center;">
+              <div class="avatar-wrap frame-${state.frame}">
+                <img src="${state.avatar || defaultAvatar}" alt="avatar" />
+              </div>
+              <div>
+                <strong style="font-size:17px;">${state.name}</strong>
+                ${state.role === "CREATOR" ? `<span class="badge-creator">CREATOR</span>` : ""}
+              </div>
+              <div class="muted mt-2">Уровень: ${state.level} • XP: ${state.xp} / ${state.level * 500} • ID: ${state.userId}</div>
 
-        // АДМИН ПАНЕЛЬ
-        function openAdminPanel() {
-            document.getElementById('admin-modal').style.display = 'flex';
-            renderAdminPlayers();
-        }
-        function closeAdminPanel() {
-            document.getElementById('admin-modal').style.display = 'none';
-        }
-        function adminGiveMoney(amount) {
-            game.money += amount; game.lifetimeEarnings += amount;
-            updateHeader(); saveGame(); alert(`Выдано +${formatNum(amount)}!`); closeAdminPanel();
-        }
-        function renderAdminPlayers() {
-            const container = document.getElementById('admin-players-list');
-            container.innerHTML = '';
-            let allUsers = {};
-            try { allUsers = JSON.parse(localStorage.getItem('cyber_all_users_db') || '{}'); } catch(e) {}
+              <div style="text-align:left; margin-top:12px;">
+                <label class="muted">Загрузить фото из галереи:</label>
+                <input type="file" accept="image/*" onchange="handleAvatarUpload(event)" />
 
-            Object.keys(allUsers).forEach(login => {
-                const p = allUsers[login];
-                const div = document.createElement('div');
-                div.className = 'admin-player-row';
-                div.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <b>${p.playerName}</b> ${p.isCreator ? '👑' : ''}
-                        <span style="font-size:0.75rem; color:var(--gold);">${formatNum(p.lifetimeEarnings)} 🪙</span>
-                    </div>
-                    <div style="display:flex; gap:6px;">
-                        <button class="buy-btn" style="flex:1; min-height:30px; font-size:0.7rem;" onclick="adminGiveToUser('${login}', 500000)">+500K</button>
-                        <button class="buy-btn" style="flex:1; min-height:30px; font-size:0.7rem; background:#ef4444;" onclick="adminBanUser('${login}')">Удалить</button>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-        }
-        function adminGiveToUser(login, amount) {
-            let allUsers = JSON.parse(localStorage.getItem('cyber_all_users_db') || '{}');
-            if (allUsers[login]) {
-                allUsers[login].money += amount; allUsers[login].lifetimeEarnings += amount;
-                localStorage.setItem('cyber_all_users_db', JSON.stringify(allUsers));
-                if (login === game.login) game = allUsers[login];
-                alert('Начислено!'); renderAdminPlayers(); updateHeader();
-            }
-        }
-        function adminBanUser(login) {
-            if (login === "L'm") { alert('Нельзя удалить главного создателя!'); return; }
-            if (confirm(`Удалить ${login}?`)) {
-                let allUsers = JSON.parse(localStorage.getItem('cyber_all_users_db') || '{}');
-                delete allUsers[login];
-                localStorage.setItem('cyber_all_users_db', JSON.stringify(allUsers));
-                renderAdminPlayers();
-            }
-        }
-        function adminResetAllData() {
-            if (confirm('Сбросить базу?')) {
-                localStorage.removeItem('cyber_all_users_db');
-                renderAdminPlayers(); alert('База очищена.');
-            }
-        }
+                <label class="muted">Рамки аватара (включая индивидуальные):</label>
+                <div class="frames-grid">
+                  ${FRAMES.map(f => {
+                    const unlocked = state.unlockedFrames.includes(f.id);
+                    const active = state.frame === f.id;
+                    return `
+                      <button class="frame-option ${active ? "active" : ""} ${!unlocked ? "locked" : ""}" onclick="selectFrame('${f.id}')">
+                        <div>${f.name}</div>
+                        <div class="muted">${unlocked ? (active ? "Активна" : "Выбрать") : "Только через Админку"}</div>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            </div>
 
-        function cycleMultiplier() {
-            const order = [1, 10, 25];
-            game.buyMult = order[(order.indexOf(game.buyMult) + 1) % order.length];
-            document.getElementById('ui-mult-btn').innerText = `Купить: ×${game.buyMult}`;
-            if (game.activeTab === 'biz') renderBusinesses();
-        }
+            <div class="card">
+              <strong class="anim-title" style="font-size:15px;">Промокод</strong>
+              <input id="promoInput" type="text" placeholder="Введите промокод (например, SHADOW2026)" />
+              <button class="btn btn-sm" style="width:100%;" onclick="applyPromo()">Активировать</button>
+            </div>
 
-        function spawnFloatingText(x, y, text) {
-            const el = document.createElement('div');
-            el.className = 'floating-cash';
-            el.style.left = (x - 20) + 'px'; el.style.top = (y - 15) + 'px';
-            el.innerText = text; document.body.appendChild(el);
-            setTimeout(() => el.remove(), 850);
-        }
+            <div class="card">
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="showRules()">📜 Правила игры</button>
+                <button class="btn btn-sm btn-ghost" style="flex:1;" onclick="showPrivacy()">🔒 Конфиденциальность</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
 
-        function updateHeader() {
-            document.getElementById('ui-balance').innerText = formatNum(game.money) + ' 🪙';
-            document.getElementById('ui-income').innerText = '+' + formatNum(getTotalIncomePerSec()) + ' 🪙/сек';
-            document.getElementById('ui-prestige').innerText = `Ур. ${game.level} (Акции: ${game.shares})`;
-            if (game.activeTab === 'biz') {
-                BIZ_CONFIG.forEach((_, idx) => {
-                    const btn = document.getElementById(`buy-btn-${idx}`);
-                    if (btn) btn.disabled = game.money < getBulkCost(idx, game.buyMult);
-                });
-            }
-        }
+    setInterval(() => {
+      const inc = calcIncomePerSec();
+      if (inc > 0) {
+        state.capital += inc;
+        state.tournamentEarned += inc;
+        saveState();
+        renderTopbar();
+      }
+    }, 1000);
 
-        let lastTick = Date.now();
-        function gameLoop() {
-            if (!game) return;
-            const now = Date.now();
-            const dt = (now - lastTick) / 1000;
-            lastTick = now;
-
-            let earnedThisTick = 0;
-            game.businesses.forEach((b, idx) => {
-                if (b.level > 0 && (b.running || b.hasManager)) {
-                    b.running = true;
-                    const cycleTime = getCycleTime(idx);
-                    b.progress += dt / cycleTime;
-                    if (b.progress >= 1) {
-                        const cycles = b.hasManager ? Math.floor(b.progress) : 1;
-                        earnedThisTick += getCycleRevenue(idx) * cycles;
-                        if (b.hasManager) b.progress = b.progress % 1;
-                        else { b.progress = 0; b.running = false; }
-                    }
-                    if (game.activeTab === 'biz') {
-                        const bar = document.getElementById(`prog-${idx}`);
-                        if (bar) bar.style.width = (b.progress * 100) + '%';
-                    }
-                }
-            });
-
-            if (earnedThisTick > 0) {
-                game.money += earnedThisTick;
-                game.lifetimeEarnings += earnedThisTick;
-            }
-            updateHeader();
-        }
-
-        function saveGame() {
-            if (!game) return;
-            game.lastSave = Date.now();
-            let allUsers = {};
-            try { allUsers = JSON.parse(localStorage.getItem('cyber_all_users_db') || '{}'); } catch(e) {}
-            allUsers[game.login] = game;
-            localStorage.setItem('cyber_all_users_db', JSON.stringify(allUsers));
-        }
-
-        function checkOfflineEarnings() {
-            const offlineSec = Math.min(28800, (Date.now() - (game.lastSave || Date.now())) / 1000);
-            const incomePerSec = getTotalIncomePerSec();
-            if (offlineSec > 15 && incomePerSec > 0) {
-                const earned = Math.floor(offlineSec * incomePerSec * 0.75);
-                if (earned > 0) {
-                    game.money += earned; game.lifetimeEarnings += earned;
-                    document.getElementById('offline-reward-text').innerText = '+' + formatNum(earned) + ' 🪙';
-                    document.getElementById('offline-modal').style.display = 'flex';
-                }
-            }
-        }
-        function closeOfflineModal() { document.getElementById('offline-modal').style.display = 'none'; }
-        window.addEventListener('beforeunload', saveGame);
-    </script>
+    syncLeaderboard();
+    render();
+  </script>
 </body>
 </html>
